@@ -1,3 +1,9 @@
+# Person 5 — Marina
+# What to be ready to explain
+# Draw a lasso by hand and identify the edge that repeats the loop.
+# Explain why equal model states can occur at different positions.
+# Demonstrate --dot on Hyman and point out the mutual exclusion violation.
+
 import json
 from pathlib import Path
 

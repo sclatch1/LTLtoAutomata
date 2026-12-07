@@ -1,3 +1,10 @@
+# Person 4 — Dmytro
+# What to be ready to explain
+# Walk through both commands and identify each module in the pipeline.
+# Explain why we negate the property after adding any fairness assumption.
+# Connect an accepting product cycle to VIOLATED and its absence to HOLDS.
+# Show how the witness becomes a model trace and when DOT output is written.
+
 """Command-line entry point."""
 
 import argparse

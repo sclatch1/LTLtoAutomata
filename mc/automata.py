@@ -1,3 +1,12 @@
+# Person 3 — Azzam
+# What to be ready to explain
+# Compare NBA and GNBA acceptance on infinite runs.
+# Draw a two-set example. Trace the counter, explain when it advances and
+# why completing infinitely many rounds preserves acceptance. Cover zero sets.
+# Build a product by hand. Project labels onto the automaton propositions,
+# consume the initial label once, then read the destination label on each move.
+# Explain reachable pairs and how their accepting states feed nested DFS.
+
 """Büchi automata and reachable products (chapter 4)."""
 
 from .structures import GNBA, Letter, NBA, Prop, State, TS

@@ -1,3 +1,12 @@
+# Person 1 — Victor
+# What to be ready to explain
+# Trace one guarded edge and explain how its action changes shared variables.
+# Show how unfolding one graph generalizes to interleaving several graphs.
+# Explain hashable states, sorted valuations, BFS and the visited set.
+# Derive location, en_i and last_i labels. Explain why the semaphore has
+# eight configurations but 15 states when we remember the last mover.
+# Explain why a deadlock gets a warning, a label and an artificial self-loop.
+
 """Program graphs and transition systems (Baier and Katoen, chapter 2)."""
 
 import warnings

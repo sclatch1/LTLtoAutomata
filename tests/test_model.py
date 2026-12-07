@@ -1,3 +1,8 @@
+# Person 5 — Marina
+# What to be ready to explain
+# With Victor, trace shared guards, branching and deadlock completion.
+# Explain why identical locations can have distinct last-mover labels.
+
 import pytest
 
 from mc.model import ProgramGraph, interleave, reachable, unfold

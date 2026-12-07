@@ -1,3 +1,10 @@
+# Person 5 — Marina
+# What to be ready to explain
+# Distinguish safety, liveness, weak fairness and strong fairness.
+# Explain enabled versus scheduled using en_i and last_i.
+# Derive GF (!en_i | last_i) from (FG en_i -> GF last_i).
+# Explain why we check fairness -> property and demonstrate Peterson starvation.
+
 from .ltl import Syntax, parse
 
 

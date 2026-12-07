@@ -1,3 +1,11 @@
+# Person 4 — Dmytro
+# What to be ready to explain
+# Trace invariant DFS and reconstruct a violating path from predecessors.
+# Explain outer DFS postorder and the inner search for a nonempty return path.
+# Show why a reachable accepting cycle suffices, including a self-loop.
+# Split a witness into a finite prefix and a loop that can repeat forever.
+# Discuss the cost of repeating the inner search for each accepting state.
+
 """Invariant and accepting-cycle searches (chapters 3 and 4)."""
 
 from collections.abc import Callable

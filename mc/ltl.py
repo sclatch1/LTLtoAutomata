@@ -1,3 +1,13 @@
+# Person 2 — David
+# What to be ready to explain
+# Parse a formula by hand. Explain precedence, associativity and the syntax tree.
+# Rewrite F, G, implication, equivalence and disjunction using basic LTL.
+# Build the closure and explain how elementary sets enforce local consistency.
+# Derive the GNBA initial states, input letters and next/until transition rules.
+# Explain why each until needs an acceptance set to prevent endless postponement.
+# Use Exercises 5.17 and 5.18 to explain the counts and accepted words.
+# Discuss exponential growth and why restricting letters to model labels is safe.
+
 """LTL syntax and the elementary-set construction (chapter 5)."""
 
 import re

@@ -1,3 +1,9 @@
+# Person 5 — Marina
+# What to be ready to explain
+# Trace both flags and turn when both processes request entry.
+# Explain mutual exclusion and demonstrate how an idle process can starve
+# a waiting peer without weak fairness. Compare the two CLI verdicts.
+
 """Peterson mutual exclusion. A process may stay in its noncritical section."""
 
 from mc.model import ProgramGraph

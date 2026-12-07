@@ -1,3 +1,8 @@
+# Person 5 — Marina
+# What to be ready to explain
+# Explain how Spot independently checks the same formula on a repeating word.
+# Explain why Spot is optional and how to distinguish a skipped test from a pass.
+
 """Optional independent checks on the infinite word alternating a and !a."""
 
 import pytest

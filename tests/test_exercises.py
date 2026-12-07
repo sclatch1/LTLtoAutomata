@@ -1,3 +1,9 @@
+# Person 5 — Marina
+# What to be ready to explain
+# Reproduce the hand-solved counts with David and trace the example words.
+# Explain how a finite graph represents a repeating word and why checking
+# selected examples alone cannot establish language equivalence.
+
 import pytest
 
 from mc import automata, ltl, search
