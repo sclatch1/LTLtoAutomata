@@ -26,7 +26,7 @@ Start with your section. Each assigned Python file has study notes at the top. T
 - [ ] [tests/test_algorithms.py](tests/test_algorithms.py) — Trace the two-set GNBA and initial-letter test.
 - [ ] [tests/test_exercises.py](tests/test_exercises.py) — Follow a repeating word through the product.
 
-## Person 4 — Dmytro
+## Person 4 — Dymitr
 
 - [ ] [mc/search.py](mc/search.py) — Explain invariant DFS, path reconstruction, nested DFS and lassos.
 - [ ] [mc/__main__.py](mc/__main__.py) — Trace both CLI commands and explain how the verdict is determined.
