@@ -1,0 +1,267 @@
+================================================================================
+SPECIFICATION AND VERIFICATION — 7-MINUTE PRESENTATION PLAN
+Project: mc — Explicit-State LTL Model Checker in Pure Python (Baier & Katoen, Ch. 2-5)
+Total Time: 7:00 (420 seconds) | 9 Slides | 5 Speakers (~80-85s each)
+================================================================================
+
+SPEAKER SCHEDULE
+  0:00 - 1:25  (85s)  Victor  — Slides 1-2 (Problem, Pipeline, Modeling -> TS)
+  1:25 - 2:50  (85s)  David   — Slides 3-4 (LTL -> Elementary Sets & GPVW Tableau)
+  2:50 - 4:10  (80s)  Azzam   — Slide 5    (GNBA -> NBA, Product TS x NBA, On-the-Fly)
+  4:10 - 5:35  (85s)  Dmytro  — Slides 6-7 (Search Algorithms, CLI, Hyman Bug Trace)
+  5:35 - 7:00  (85s)  Marina  — Slides 8-9 (Weak Fairness / Peterson, Toy Models, Spot)
+
+
+--------------------------------------------------------------------------------
+SLIDE 1 (0:00 - 0:35, 35s) — WHY MODEL CHECKING & THE PIPELINE
+Speaker: Victor
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Title: "mc — Explicit-State LTL Model Checker from Scratch"
+  - Zero third-party dependencies in mc/ (pure Python 3.11+ standard library)
+  - 5-step pipeline diagram:
+      Program Graphs -> TS  --(interleave / handshake)-->
+      !phi -> GNBA (Elementary / GPVW) -> NBA (degeneralize) ->
+      TS x NBA -> Cycle Search -> HOLDS or VIOLATED (Prefix + Loop)
+
+WHAT VICTOR SAYS (~80 words):
+  "Testing only runs a few schedules, so concurrency bugs that happen on one rare
+  interleaving stay hidden. Our model checker explores every reachable state
+  systematically. To verify a property phi, we do not check phi directly: we
+  build an automaton for its negation !phi—every bad infinite run—and multiply it
+  with our program's transition system. If the product has a reachable accepting
+  cycle, we print an exact counterexample lasso; if not, the property holds on
+  every execution. Let's walk through all five stages."
+
+
+--------------------------------------------------------------------------------
+SLIDE 2 (0:35 - 1:25, 50s) — SYSTEM MODELING: PROGRAM GRAPHS TO TS (mc/model.py)
+Speaker: Victor
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Visuals (side by side):
+      * slides_demo/semaphore/00_processes.svg  (2 ProgramGraphs)
+      * slides_demo/semaphore/01_ts.svg         (15 TS states, green init)
+      * slides_demo/ping_pong_handshake/01_ts.svg (4 synced states)
+  - Bullet points:
+      * State = (locations, sorted_vars, last_mover)
+      * Interleaving (default) + Synchronous Handshaking (SYNC_ACTIONS)
+      * Labels: locations, en_i, last_i, deadlock (+ warning & self-loop)
+      * Semaphore: 8 (locs, sem) book configs -> 15 TS states (with last_i)
+
+WHAT VICTOR SAYS (~115 words):
+  "In model.py, each process is a ProgramGraph with guards and pure actions.
+  compose() unfolds them by BFS in two ways: asynchronous interleaving, where one
+  process moves at a time, and synchronous handshaking on SYNC_ACTIONS, where
+  matching processes move together—like client and server in ping-pong. Each
+  reachable state stores locations, sorted variables, and last_mover. Why keep
+  last_mover inside the state? Because fairness needs the label last_i ('process
+  i just moved'), alongside en_i ('process i is enabled'). That explains why the
+  semaphore model has 8 configurations in the book figure, but 15 distinct TS
+  states here. If a state has no outgoing edge, we warn, label it deadlock, and
+  add a self-loop so every run stays infinite."
+
+
+--------------------------------------------------------------------------------
+SLIDE 3 (1:25 - 2:10, 45s) — LTL REWRITING & ELEMENTARY SETS (mc/ltl.py)
+Speaker: David
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Visual: slides_demo/ex5_20/02_gnba.svg  (11 GNBA states for !(G(a -> (!b U (a&b)))))
+  - Bullet points:
+      * Parse precedence: ! X F G  >  U  >  &  >  |  >  ->  >  <->
+      * Rewrite to Basic LTL: TrueF, AP, Not, And, Next, Until -> negate(!phi)
+      * gnba(): consistent closure(!phi) sets + observed-letter filter from TS
+      * One acceptance set F_u = {B | u not in B or u.g in B} per Until formula
+
+WHAT DAVID SAYS (~105 words):
+  "First, parse() builds a syntax tree respecting LTL precedence, where -> and U
+  associate right. basic() reduces sugar like F, G, |, and -> down to six core
+  nodes, and negate() flips the property to !phi. By default, gnba() implements
+  Chapter 5's elementary-set construction over closure(!phi): every state is a
+  logically consistent truth assignment, and instead of testing all 2^|AP|
+  letters, we filter by letters that actually exist in the TS. Each Until subformula
+  adds one acceptance set F_u that forces its right-hand side to hold whenever the
+  obligation stays active—so an Until can never wait forever. On Exercise 5.20,
+  this builds these exact 11 GNBA states."
+
+
+--------------------------------------------------------------------------------
+SLIDE 4 (2:10 - 2:50, 40s) — WHY GPVW TABLEAU MATTERS (mc/ltl.py)
+Speaker: David
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Visual: slides_demo/traffic_light/02_gnba.svg vs slides_demo/traffic_light_gpvw/02_gnba.svg
+  - Compact Comparison Table (observed numbers):
+      Formula / Case                   | Elementary GNBA -> NBA | GPVW GNBA -> NBA
+      ---------------------------------|------------------------|-----------------
+      Ex 5.20: G(a -> (!b U (a & b)))  | 11 -> 22               | 6  -> 6
+      Semaphore: G !(crit0 & crit1)    | 6  -> 6                | 3  -> 3
+      Peterson Fair: G(wait1 -> Fcrit1)| 252 -> 1512            | 45 -> 135
+  - Bullet points:
+      * --gpvw pushes negations to NNF (Dual Release operator R)
+      * Builds only reachable obligations instead of all closure combinations
+
+WHAT DAVID SAYS (~95 words):
+  "Elementary sets build every consistent subset of closure(!phi), which blows up
+  quickly when formulas grow—especially under fairness. So we also implemented
+  the 1995 GPVW on-the-fly tableau under --gpvw. It pushes negations down to atoms
+  using De Morgan rules and the dual Release operator, then expands only states
+  actually reachable from !phi. Look at the numbers: on Exercise 5.20, GNBA shrinks
+  from 11 to 6 states. Under weak fairness on Peterson, elementary sets create
+  252 GNBA states and 1,512 NBA states, while GPVW needs only 45 and 135—verified
+  against Spot to accept the exact same language."
+
+
+--------------------------------------------------------------------------------
+SLIDE 5 (2:50 - 4:10, 80s) — GNBA TO NBA & SYNCHRONOUS PRODUCT (mc/automata.py)
+Speaker: Azzam
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Visuals (side by side):
+      * slides_demo/ex5_20/03_nba.svg     (NBA with doublecircle accepting states)
+      * slides_demo/ex5_20/04_product.svg (TS x NBA with highlighted lasso)
+  - Bullet points:
+      * degeneralize(): k acceptance sets -> k round-robin layers (q, 0) .. (q, k-1)
+      * Advance layer i -> (i+1) mod k on q in F_i; accept only (q, 0) in F_0
+      * product(): entry-label rule:
+          init = (s0, r) with r in delta(q0, L(s0))
+          edge (s,q) -> (s',q') iff s->s' and q' in delta(q, L(s'))
+      * on_the_fly_check(): shares Nested DFS without materializing full TS x NBA
+
+WHAT AZZAM SAYS (~170 words):
+  "A GNBA has multiple acceptance sets F_0 .. F_{k-1} that must all be visited
+  infinitely often, but cycle-search algorithms work with a single accepting set.
+  degeneralize() solves this with a round-robin counter: we clone GNBA states into
+  k layers. While in layer i, you only move to layer i+1 when leaving a state in
+  F_i, and only layer 0 inside F_0 is accepting. Passing through an accepting state
+  infinitely often therefore proves you cycled through every single F_i.
+
+  Next, product() pairs the transition system with this NBA following Baier and
+  Katoen's entry-label convention: moving from (s, q) to (s', q') reads the label
+  of the entering state s', including L(s0) right from the initial NBA transitions.
+  If memory matters, --algo on_the_fly runs the exact same cycle search lazily by
+  generating (s', q') neighbors on demand without storing the full product."
+
+
+--------------------------------------------------------------------------------
+SLIDE 6 (4:10 - 4:55, 45s) — EMPTY-CYCLE SEARCH & INVARIANTS (mc/search.py, __main__.py)
+Speaker: Dmytro
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Compact Mode Table:
+      * --invariant        : Ch. 3 single-pass DFS on TS (state safety, no automata)
+      * --algo ndfs (def.) : Ch. 4 linear two-phase Nested DFS
+      * --algo tarjan      : Recursive Tarjan SCCs + BFS witness
+      * --short / shortest : Cyclic SCCs + bounded BFS -> minimum-edge lasso
+      * --algo on_the_fly  : Lazy Nested DFS without full product graph
+  - CLI safety guards: deterministic state_key ordering + unknown-AP warning (stderr)
+
+WHAT DMYTRO SAYS (~100 words):
+  "Once we have the product, checking if !phi holds reduces to finding a
+  reachable accepting cycle. Our default is two-phase Nested DFS in linear time:
+  the outer DFS visits accepting states in post-order, and an inner DFS checks if
+  that state can reach back to the active outer stack. For demos and slides, --short
+  combines Tarjan's SCCs with bounded BFS to return the fewest-edge lasso. For pure
+  state safety without temporal nesting, --invariant checks TS in a single DFS. We
+  also enforce deterministic sorting via state_key and warn on stderr if a formula
+  uses a misspelled proposition not in the model."
+
+
+--------------------------------------------------------------------------------
+SLIDE 7 (4:55 - 5:35, 40s) — LIVE CASE STUDY: HYMAN VIOLATES MUTEX
+Speaker: Dmytro
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Command: python -m mc check models/hyman.py "G !(crit0 & crit1)" --short --dot out.dot
+  - Visuals: slides_demo/hyman/04_product.svg  &  slides_demo/hyman/05_counterexample.svg
+  - Shortest counterexample (51 TS states, 354 product states -> VIOLATED):
+      Prefix (orange): (idle0,idle1) -> P1: wait1 -> spin1 -> assign1 (saw flag0=0!)
+                       -> P0 sets flag0=1, checks turn=0 -> crit0!
+                       -> P1 writes turn=1 -> wait1
+      Loop (blue):     (crit0,wait1) -> (crit0,crit1) -> (crit0,idle1) -> (crit0,wait1)
+
+WHAT DMYTRO SAYS (~95 words):
+  "Here is Hyman's flawed mutex in action. Running --short finds a 9-edge lasso:
+  first, Process 1 checks flag0, sees zero, and pauses right at assign1 before
+  updating turn. While it waits, Process 0 raises flag0, still sees turn == 0,
+  and enters crit0. Then Process 1 resumes, overwrites turn = 1, and enters
+  crit1—putting both processes in the critical section together! In our Graphviz
+  export, the finite prefix is drawn in orange and the repeating violation loop in
+  blue, while Semaphore passes mutual exclusion with 45 product states and zero
+  accepting cycles."
+
+
+--------------------------------------------------------------------------------
+SLIDE 8 (5:35 - 6:20, 45s) — WEAK FAIRNESS: PETERSON CASE STUDY (mc/fairness.py)
+Speaker: Marina
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Visual: slides_demo/peterson_starvation/05_counterexample.svg
+  - CLI Comparison on models/peterson.py:
+      1. G !(crit0 & crit1)               -> HOLDS    (TS=37, Prod=111)
+      2. G (wait1 -> F crit1)             -> VIOLATED (Pref=4, Loop=2: P0 loops in idle0!)
+      3. G (wait1 -> F crit1)  --fair     -> HOLDS    (Prod=2120)
+  - Fairness formula:
+      weak_fairness:  AND_i G F (!en_i | last_i)  ->  phi
+      (logically equivalent to FG en_i -> GF last_i, with fewer Until subformulas)
+
+WHAT MARINA SAYS (~105 words):
+  "Peterson's algorithm satisfies mutual exclusion, yet checking starvation
+  freedom—G(wait1 -> F crit1)—fails at first. Our counterexample shows Process 1
+  stuck at wait1 while the scheduler lets Process 0 loop on idle0 forever. Adding
+  --fair eliminates unrealistic starvation by assuming weak fairness: if a process
+  stays continuously enabled, it must eventually move. Instead of FG en_i -> GF
+  last_i, fairness.py builds the equivalent G F (!en_i | last_i), which produces
+  fewer Until operators and smaller automata. With --fair, Process 1 can no longer
+  be ignored, and Peterson's liveness holds."
+
+
+--------------------------------------------------------------------------------
+SLIDE 9 (6:20 - 7:00, 40s) — TOY MODELS, VISUALIZATIONS & SPOT CROSS-CHECKS
+Speaker: Marina
+--------------------------------------------------------------------------------
+ON SLIDE:
+  - Visuals (compact strip):
+      slides_demo/vending_machine/01_ts.svg | slides_demo/deadlock_demo/05_counterexample.svg
+  - 5 Toy / Exercise Models:
+      * traffic_light (red twice: init vs last=0), ex5_20 (textbook 11-state GNBA)
+      * deadlock_demo (done self-loop + warning), ping_pong_handshake (SYNC_ACTIONS holds)
+      * vending_machine: G(idle -> F beer) still FAILS with --fair (choice != scheduling)
+  - Independent Validation:
+      * --dot-dir exports all 6 visual stages + HOA v1 export (to_hoa)
+      * Spot 2.17 cross-checks: 92 / 92 pytest tests passing (0 skipped in WSL)
+
+WHAT MARINA SAYS (~100 words):
+  "Beyond mutex protocols, we built five small toy and textbook models to test
+  edge cases visually. For instance, deadlock_demo highlights terminal states in
+  red, and vending_machine proves an important point: G(idle -> F beer) still
+  fails under --fair, because fairness governs process scheduling, not internal
+  nondeterministic choices like always picking soda. Finally, how do we know our
+  checker is bug-free? We export all six pipeline stages to SVG, export NBAs in
+  HOA v1 format via to_hoa(), and cross-check every automaton and all 8 models
+  against Spot 2.17. All 92 tests pass. Thank you—we welcome your questions."
+
+
+================================================================================
+QUICK Q&A BACKUP (IF PROF. GU PE ASKS)
+================================================================================
+Q1: Why does semaphore have 15 TS states instead of 8?
+A : Baier & Katoen Fig. 3.6 stores only (locations, sem) -> 8 configs. Including
+    last_mover in ModelState lets last_i act as an atomic state label for --fair.
+
+Q2: Why G F (!en_i | last_i) instead of F G en_i -> G F last_i?
+A : Negating both gives F G en_i & F G !last_i, so they are logically identical,
+    while GF(!en_i | last_i) expands to fewer Until subformulas (smaller GNBA).
+
+Q3: Why does product() check L(s') on transitions and L(s0) on initial pairs?
+A : Exact Baier & Katoen Ch. 4 convention: TS edges have no action labels; the
+    NBA consumes the state's atomic-proposition label upon entering that state.
+
+Q4: Can --invariant be combined with --fair?
+A : No: --invariant does a single-pass DFS over TS without temporal operators,
+    whereas weak fairness is an infinite-path temporal property (needs --algo).
+
+Q5: What happens if a formula has a typo in a proposition name?
+A : syntax_atoms() diffs formula APs against ts.ap and prints a stderr warning.
+

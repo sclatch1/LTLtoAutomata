@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mc — Explicit-State LTL Model Checker Presentation</title>
+<style>
+  @page {
+    size: 13.3333in 7.5in;
+    margin: 0;
+  }
+  * {
+    box-sizing: border-box;
+    -webkit-print-color-adjust: exact !important;
+    print-color-adjust: exact !important;
+  }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: #1e293b;
+    font-family: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
+    color: #0f172a;
+  }
+  .deck {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 20px;
+    padding: 20px 0;
+  }
+  .slide {
+    width: 1280px;
+    height: 720px;
+    position: relative;
+    overflow: hidden;
+    background: #f8fafc;
+    display: flex;
+    flex-direction: column;
+    box-shadow: 0 20px 50px rgba(0, 0, 0, 0.35);
+    page-break-after: always;
+    break-after: page;
+  }
+  .slide:last-child {
+    page-break-after: auto;
+    break-after: auto;
+  }
+  @media print {
+    html, body { background: none; }
+    .deck { display: block; padding: 0; gap: 0; }
+    .slide { box-shadow: none; margin: 0; }
+  }
+
+  /* Header Bar */
+  .topbar {
+    height: 68px;
+    padding: 0 40px;
+    background: #ffffff;
+    border-bottom: 2px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    flex-shrink: 0;
+  }
+  .topbar-left {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+  }
+  .slide-num {
+    background: #0f172a;
+    color: #38bdf8;
+    font-weight: 700;
+    font-size: 14px;
+    padding: 5px 11px;
+    border-radius: 6px;
+    letter-spacing: 0.5px;
+  }
+  .slide-title {
+    font-size: 24px;
+    font-weight: 700;
+    color: #0f172a;
+    margin: 0;
+    letter-spacing: -0.3px;
+  }
+  .topbar-right {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+  }
+  .tag-module {
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 13px;
+    font-weight: 600;
+    color: #0369a1;
+    background: #e0f2fe;
+    border: 1px solid #bae6fd;
+    padding: 4px 10px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .tag-speaker {
+    font-size: 13px;
+    font-weight: 700;
+    color: #0f172a;
+    background: #f1f5f9;
+    border: 1px solid #cbd5e1;
+    padding: 4px 12px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+
+  /* Slide Body */
+  .body {
+    flex: 1;
+    padding: 22px 40px 18px 40px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+    min-height: 0;
+  }
+  .cols {
+    flex: 1;
+    display: flex;
+    gap: 22px;
+    min-height: 0;
+  }
+  .col {
+    display: flex;
+    flex-direction: column;
+    gap: 14px;
+    min-height: 0;
+  }
+  .col-50 { width: 50%; }
+  .col-55 { width: 55%; }
+  .col-45 { width: 45%; }
+  .col-62 { width: 62%; }
+  .col-38 { width: 38%; }
+
+  /* Footer Bar */
+  .footer {
+    height: 30px;
+    padding: 0 40px;
+    background: #f1f5f9;
+    border-top: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    font-size: 12px;
+    color: #64748b;
+    flex-shrink: 0;
+  }
+
+  /* Cards & Typography */
+  .card {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 13px 17px;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .card-title {
+    font-size: 13.5px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    color: #0369a1;
+    margin: 0 0 8px 0;
+  }
+  .card-title code {
+    text-transform: none;
+    letter-spacing: 0;
+    font-size: 13.5px;
+  }
+  .card-blue { background: #f0f9ff; border-color: #7dd3fc; }
+  .card-green { background: #ecfdf5; border-color: #6ee7b7; }
+  .card-green .card-title { color: #047857; }
+  .card-amber { background: #fffbeb; border-color: #fcd34d; }
+  .card-amber .card-title { color: #b45309; }
+  .card-red { background: #fef2f2; border-color: #fca5a5; }
+  .card-red .card-title { color: #b91c1c; }
+
+  ul.clean {
+    margin: 0;
+    padding-left: 19px;
+    display: flex;
+    flex-direction: column;
+    gap: 7px;
+  }
+  ul.clean li {
+    font-size: 15px;
+    line-height: 1.4;
+    color: #1e293b;
+  }
+  ul.tight { gap: 5px; }
+  ul.tight li { font-size: 14px; line-height: 1.36; }
+
+  code {
+    font-family: "Cascadia Code", "Consolas", monospace;
+    font-size: 0.9em;
+    background: #f1f5f9;
+    color: #0f172a;
+    padding: 1px 5px;
+    border-radius: 4px;
+    border: 1px solid #e2e8f0;
+  }
+  .cmd {
+    font-family: "Cascadia Code", "Consolas", monospace;
+    background: #0f172a;
+    color: #e2e8f0;
+    padding: 10px 14px;
+    border-radius: 8px;
+    font-size: 12.6px;
+    line-height: 1.44;
+    white-space: pre-wrap;
+  }
+  .cmd .hi-cyan { color: #38bdf8; font-weight: 600; }
+  .cmd .hi-green { color: #34d399; font-weight: 700; }
+  .cmd .hi-amber { color: #fbbf24; font-weight: 700; }
+  .cmd .hi-red { color: #f87171; font-weight: 700; }
+
+  /* Diagram Frames */
+  .diag-box {
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-radius: 10px;
+    padding: 11px 14px;
+    display: flex;
+    flex-direction: column;
+    justify-content: flex-start;
+    min-height: 0;
+    box-shadow: 0 2px 6px rgba(15, 23, 42, 0.04);
+  }
+  .diag-caption {
+    width: 100%;
+    font-size: 12.5px;
+    font-weight: 600;
+    color: #475569;
+    margin-bottom: 6px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+  .diag-stage {
+    flex: 1;
+    width: 100%;
+    min-height: 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  .diag-stage img {
+    max-width: 100%;
+    max-height: 100%;
+    object-fit: contain;
+    display: block;
+  }
+  .diag-note {
+    margin: 6px 0 0 0;
+    font-size: 12.5px;
+    color: #475569;
+    text-align: center;
+    flex-shrink: 0;
+  }
+
+  /* Badges */
+  .badge {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 2px 8px;
+    border-radius: 5px;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    flex-shrink: 0;
+  }
+  .b-holds { background: #dcfce7; color: #166534; border: 1px solid #86efac; }
+  .b-viol { background: #fee2e2; color: #991b1b; border: 1px solid #fca5a5; }
+  .b-info { background: #e0f2fe; color: #075985; border: 1px solid #7dd3fc; }
+  .b-warn { background: #fef3c7; color: #92400e; border: 1px solid #fcd34d; }
+
+  /* Tables */
+  table.clean {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 13.8px;
+    background: #ffffff;
+    border-radius: 8px;
+    overflow: hidden;
+    border: 1px solid #cbd5e1;
+  }
+  table.clean th {
+    background: #0f172a;
+    color: #f8fafc;
+    text-align: left;
+    padding: 8px 11px;
+    font-size: 12.8px;
+    font-weight: 600;
+    letter-spacing: 0.3px;
+  }
+  table.clean td {
+    padding: 8px 11px;
+    border-top: 1px solid #e2e8f0;
+    color: #1e293b;
+    vertical-align: middle;
+  }
+  table.clean tr:nth-child(even) td { background: #f8fafc; }
+
+  /* SLIDE 1 COVER */
+  .slide-cover { background: #0b1220; color: #f8fafc; }
+  .cover-bg {
+    position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; opacity: 0.92;
+  }
+  .cover-scrim {
+    position: absolute; inset: 0;
+    background: linear-gradient(90deg, rgba(11, 18, 32, 0.96) 0%, rgba(11, 18, 32, 0.88) 48%, rgba(11, 18, 32, 0.18) 100%);
+  }
+  .cover-content {
+    position: relative; z-index: 2; padding: 48px 54px 36px 54px;
+    height: 100%; display: flex; flex-direction: column; justify-content: space-between;
+  }
+  .cover-eyebrow {
+    display: inline-flex; align-items: center; gap: 10px;
+    font-size: 13.5px; font-weight: 700; letter-spacing: 1.2px; text-transform: uppercase;
+    color: #38bdf8; background: rgba(56, 189, 248, 0.12);
+    border: 1px solid rgba(56, 189, 248, 0.35); padding: 6px 14px; border-radius: 999px; width: fit-content;
+  }
+  .cover-title {
+    font-size: 46px; line-height: 1.1; font-weight: 800; letter-spacing: -1px;
+    margin: 18px 0 14px 0; max-width: 680px; color: #ffffff;
+  }
+  .cover-title span { color: #38bdf8; }
+  .cover-sub {
+    font-size: 18px; line-height: 1.48; color: #cbd5e1; max-width: 610px; margin: 0 0 22px 0;
+  }
+  .cover-sub code { background: rgba(30,41,59,0.9); color:#38bdf8; border-color:#475569; }
+  .pipeline-strip {
+    display: flex; align-items: center; gap: 8px;
+    background: rgba(15, 23, 42, 0.9); border: 1px solid rgba(148, 163, 184, 0.35);
+    border-radius: 12px; padding: 14px 18px;
+  }
+  .p-node {
+    background: #1e293b; border: 1px solid #334155; border-radius: 8px;
+    padding: 8px 12px; text-align: center; flex: 1;
+  }
+  .p-node .p-step { font-size: 11px; font-weight: 700; text-transform: uppercase; color: #38bdf8; letter-spacing: 0.6px; }
+  .p-node .p-label { font-size: 14.5px; font-weight: 700; color: #f8fafc; margin-top: 2px; }
+  .p-node .p-sub { font-size: 11.5px; color: #94a3b8; margin-top: 2px; }
+  .p-arrow { font-size: 18px; font-weight: 700; color: #38bdf8; }
+  .cover-bottom {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid rgba(148, 163, 184, 0.25); padding-top: 14px; font-size: 14px; color: #94a3b8;
+  }
+  .team-pills { display: flex; gap: 8px; }
+  .team-pill {
+    background: rgba(30, 41, 59, 0.9); border: 1px solid #475569; color: #e2e8f0;
+    padding: 4px 11px; border-radius: 6px; font-weight: 600; font-size: 13px;
+  }
+
+  /* Formula Box */
+  .formula-box {
+    font-family: "Cascadia Code", "Consolas", monospace;
+    background: #ffffff;
+    border: 1px solid #cbd5e1;
+    border-left: 4px solid #0284c7;
+    padding: 9px 13px;
+    border-radius: 0 8px 8px 0;
+    font-size: 13.5px;
+    color: #0f172a;
+    line-height: 1.44;
+  }
+</style>
+</head>
+<body>
+<div class="deck">
+
+<!-- ======================================================================= -->
+<!-- SLIDE 1: TITLE, MOTIVATION & PIPELINE OVERVIEW (Victor, 0:00 - 0:35)   -->
+<!-- ======================================================================= -->
+<section class="slide slide-cover" id="slide-1">
+  <img src="assets/hero_cover.jpg" alt="Formal Verification Graph" class="cover-bg">
+  <div class="cover-scrim"></div>
+  <div class="cover-content">
+    <div>
+      <div class="cover-eyebrow">Specification &amp; Verification · University of Antwerp · Baier &amp; Katoen Ch. 2–5</div>
+      <h1 class="cover-title"><span>mc</span> — Explicit-State<br>LTL Model Checker<br>from Scratch</h1>
+      <p class="cover-sub">
+        Instead of sampling a few test runs, explore <strong>every reachable interleaving</strong>, compile <code>!phi</code> into a Büchi automaton, and search the product graph for an accepting counterexample cycle. Built with <strong>zero third-party libraries</strong> in Python 3.11+ stdlib.
+      </p>
+      <div style="display:flex; gap:12px; max-width:610px;">
+        <div style="flex:1; background:rgba(16,185,129,0.12); border:1px solid rgba(52,211,153,0.4); border-radius:8px; padding:10px 14px;">
+          <div style="font-size:12px; font-weight:700; color:#34d399; text-transform:uppercase;">No Cycle in TS × NBA(!phi)</div>
+          <div style="font-size:15px; font-weight:700; color:#ffffff; margin-top:2px;">HOLDS on every infinite path</div>
+        </div>
+        <div style="flex:1; background:rgba(245,158,11,0.12); border:1px solid rgba(251,191,36,0.45); border-radius:8px; padding:10px 14px;">
+          <div style="font-size:12px; font-weight:700; color:#fbbf24; text-transform:uppercase;">Cycle Found in TS × NBA(!phi)</div>
+          <div style="font-size:15px; font-weight:700; color:#ffffff; margin-top:2px;">VIOLATED + Prefix &amp; Loop lasso</div>
+        </div>
+      </div>
+    </div>
+
+    <div>
+      <div class="pipeline-strip">
+        <div class="p-node">
+          <div class="p-step">1. Model (Ch. 2)</div>
+          <div class="p-label">ProgramGraph → TS</div>
+          <div class="p-sub">Interleave + Handshake</div>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="p-node">
+          <div class="p-step">2. LTL → GNBA (Ch. 5)</div>
+          <div class="p-label">!phi → Elementary / GPVW</div>
+          <div class="p-sub">Acceptance sets per U</div>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="p-node">
+          <div class="p-step">3. Automata (Ch. 4)</div>
+          <div class="p-label">GNBA → NBA → TS×NBA</div>
+          <div class="p-sub">Round-robin + entry L(s')</div>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="p-node">
+          <div class="p-step">4. Search (Ch. 3–4)</div>
+          <div class="p-label">NDFS / Tarjan / BFS</div>
+          <div class="p-sub">+ --invariant &amp; --fair</div>
+        </div>
+        <div class="p-arrow">→</div>
+        <div class="p-node">
+          <div class="p-step">5. Verify &amp; Draw</div>
+          <div class="p-label">DOT SVG &amp; Spot</div>
+          <div class="p-sub">92/92 tests via HOA</div>
+        </div>
+      </div>
+
+      <div class="cover-bottom" style="margin-top:14px;">
+        <div class="team-pills">
+          <span class="team-pill">Victor</span>
+          <span class="team-pill">David</span>
+          <span class="team-pill">Azzam</span>
+          <span class="team-pill">Dmytro</span>
+          <span class="team-pill">Marina</span>
+        </div>
+        <div>Presentation · 7 Minutes · Slide 1 / 9</div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ======================================================================= -->
+<!-- SLIDE 2: SYSTEM MODELING — PROGRAM GRAPHS TO TS (Victor, 0:35 - 1:25)  -->
+<!-- ======================================================================= -->
+<section class="slide" id="slide-2">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num">02</span>
+      <h2 class="slide-title">System Modeling: Program Graphs to Transition System</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="tag-module">mc/model.py</span>
+      <span class="tag-speaker">Victor · 0:35–1:25</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="cols">
+      <div class="col col-45" style="justify-content:space-between;">
+        <div class="card">
+          <h3 class="card-title">How <code>compose()</code> Unfolds Processes</h3>
+          <ul class="clean tight">
+            <li><strong>State representation:</strong> immutable 3-tuple<br><code>(locations, sorted_vars, last_mover)</code>.</li>
+            <li><strong>Interleaving (default):</strong> any single process with an enabled guard moves while others stay put.</li>
+            <li><strong>Handshaking (<code>SYNC_ACTIONS</code>):</strong> all processes sharing a labeled action step together atomically.</li>
+            <li><strong>Pure updates:</strong> actions return a fresh dict <code>{**v, ...}</code>; <code>compose()</code> copies env per step to isolate siblings.</li>
+          </ul>
+        </div>
+
+        <div class="card card-blue">
+          <h3 class="card-title">Why <code>last_mover</code> Lives in the State</h3>
+          <ul class="clean tight">
+            <li>State labels expose <code>locations</code>, <code>en_i</code> (enabled now), and <code>last_i</code> (just moved to enter this state).</li>
+            <li>Weak fairness needs <code>last_i</code> as a state proposition!</li>
+            <li><strong>Semaphore count:</strong> <code>8</code> book <code>(locs, sem)</code> configs (Fig. 3.6) unfold into <strong><code>15</code> distinct TS states</strong> with history.</li>
+          </ul>
+        </div>
+
+        <div class="card card-red">
+          <h3 class="card-title">Deadlock Safety Completion</h3>
+          <p style="margin:0; font-size:14px; line-height:1.38;">
+            If a reachable state has 0 enabled edges, <code>compose()</code> emits a <code>UserWarning</code>, adds label <code>deadlock</code>, and inserts a self-loop so every path remains infinite (Ch. 2).
+          </p>
+        </div>
+      </div>
+
+      <div class="col col-55">
+        <div style="display:flex; gap:14px; height:255px;">
+          <div class="diag-box" style="flex:1;">
+            <div class="diag-caption">
+              <span>Semaphore Processes</span>
+              <span class="badge b-info">2 ProgramGraphs</span>
+            </div>
+            <div class="diag-stage">
+              <img src="assets/diagrams/semaphore_procs.svg" alt="Semaphore ProgramGraphs">
+            </div>
+          </div>
+          <div class="diag-box" style="flex:1.15;">
+            <div class="diag-caption">
+              <span>Ping-Pong Handshake</span>
+              <span class="badge b-holds">4 synced TS states</span>
+            </div>
+            <div class="diag-stage">
+              <img src="assets/diagrams/pingpong_ts.svg" alt="Ping-Pong Handshake TS">
+            </div>
+          </div>
+        </div>
+
+        <div class="diag-box" style="flex:1;">
+          <div class="diag-caption">
+            <span>Semaphore Unfolded Transition System (<code>last=0 / last=1</code> tracks fairness history)</span>
+            <span class="badge b-info">15 states · 26 edges</span>
+          </div>
+          <div class="diag-stage">
+            <img src="assets/diagrams/semaphore_ts.svg" alt="Semaphore Transition System">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mc · Explicit-State LTL Model Checker</span>
+    <span>Slide 2 / 9</span>
+  </footer>
+</section>
+
+<!-- ======================================================================= -->
+<!-- SLIDE 3: LTL NEGATION & ELEMENTARY SETS (David, 1:25 - 2:10)           -->
+<!-- ======================================================================= -->
+<section class="slide" id="slide-3">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num">03</span>
+      <h2 class="slide-title">LTL Parsing, Negation &amp; Elementary Sets (Ch. 5)</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="tag-module">mc/ltl.py</span>
+      <span class="tag-speaker">David · 1:25–2:10</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="cols">
+      <div class="col col-45" style="justify-content:space-between;">
+        <div class="card">
+          <h3 class="card-title">1. Parse &amp; Reduce to 6 Core Operators</h3>
+          <ul class="clean tight">
+            <li><strong>Precedence (tightest → loosest):</strong><br><code>! X F G</code> &gt; <code>U</code> (right) &gt; <code>&amp;</code> &gt; <code>|</code> &gt; <code>-&gt;</code> (right) &gt; <code>&lt;-&gt;</code></li>
+            <li><code>basic()</code> rewrites all syntactic sugar to:<br><code>TrueF, AP, Not, And, Next, Until</code>.</li>
+            <li><code>negate()</code> flips property <code>phi</code> to bad-run spec <code>!phi</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card card-blue">
+          <h3 class="card-title">2. Textbook Elementary-Set GNBA (<code>gnba()</code>)</h3>
+          <ul class="clean tight">
+            <li>Build consistent truth sets <code>B ⊆ closure(!phi)</code> bottom-up.</li>
+            <li><strong>Observed-letter filter:</strong> restrict letters to <code>set(ts.label.values())</code> instead of all <code>2^|AP|</code> combinations.</li>
+            <li><strong>Transitions:</strong> enforce <code>Next</code> (<code>X f ∈ B ⇔ f ∈ B'</code>) and <code>Until</code> rules (<code>f U g ∈ B ⇔ g ∈ B ∨ (f ∈ B ∧ f U g ∈ B')</code>).</li>
+            <li><strong>Acceptance:</strong> one set <code>F_u = {B | u ∉ B ∨ u.g ∈ B}</code> per <code>Until</code>.</li>
+          </ul>
+        </div>
+
+        <div class="card card-green">
+          <h3 class="card-title">Why <code>F_u = {B | u ∉ B ∨ u.g ∈ B}</code> Works</h3>
+          <p style="margin:0; font-size:13.8px; line-height:1.38;">
+            Whenever a run enters <code>F_u</code> infinitely often, <code>u = f U g</code> cannot stay promised forever without <code>g</code> actually coming true.
+          </p>
+        </div>
+      </div>
+
+      <div class="col col-55">
+        <div class="diag-box" style="height:245px;">
+          <div class="diag-caption">
+            <span>Readable Small Example: Elementary GNBA for <code>!(G !green)</code> = <code>true U green</code></span>
+            <span class="badge b-info">3 states · F0 = {q0, q2}</span>
+          </div>
+          <div class="diag-stage">
+            <img src="assets/diagrams/tl_gnba.svg" alt="Traffic Light GNBA">
+          </div>
+        </div>
+
+        <div class="diag-box" style="flex:1;">
+          <div class="diag-caption">
+            <span>Baier &amp; Katoen Exercise 5.20: <code>!(G(a -> (!b U (a &amp; b))))</code></span>
+            <span class="badge b-warn">11 states · 2 acceptance sets</span>
+          </div>
+          <div class="diag-stage">
+            <img src="assets/diagrams/ex520_gnba.svg" alt="Exercise 5.20 11-state GNBA">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mc · Explicit-State LTL Model Checker</span>
+    <span>Slide 3 / 9</span>
+  </footer>
+</section>
+
+<!-- ======================================================================= -->
+<!-- SLIDE 4: GPVW ON-THE-FLY TABLEAU & COMPARISON (David, 2:10 - 2:50)     -->
+<!-- ======================================================================= -->
+<section class="slide" id="slide-4">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num">04</span>
+      <h2 class="slide-title">GPVW On-the-Fly Tableau: Beating State Explosion</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="tag-module">mc/ltl.py · --gpvw</span>
+      <span class="tag-speaker">David · 2:10–2:50</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="cols" style="flex:0 0 250px;">
+      <div class="diag-box col-50">
+        <div class="diag-caption">
+          <span>Elementary Sets (<code>!(G !green)</code>)</span>
+          <span class="badge b-info">Exhaustive closure subsets</span>
+        </div>
+        <div class="diag-stage">
+          <img src="assets/diagrams/tl_gnba.svg" alt="Elementary GNBA">
+        </div>
+      </div>
+      <div class="diag-box col-50" style="border:2px solid #0284c7;">
+        <div class="diag-caption">
+          <span>GPVW Tableau (<code>--gpvw</code>, 1995)</span>
+          <span class="badge b-holds">Only reachable obligations</span>
+        </div>
+        <div class="diag-stage">
+          <img src="assets/diagrams/tl_gpvw_gnba.svg" alt="GPVW GNBA">
+        </div>
+      </div>
+    </div>
+
+    <div class="cols" style="flex:1;">
+      <div class="col col-45" style="justify-content:space-between;">
+        <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <h3 class="card-title">How <code>gpvw()</code> Works Under the Hood</h3>
+            <ul class="clean tight">
+              <li><strong>Step A (NNF):</strong> push negations down to atoms via De Morgan laws and the dual operator <code>!(a U b) ≡ !a R !b</code>.</li>
+              <li><strong>Step B (Tableau split):</strong> expand only formulas needed right now into <code>(old, nxt)</code> obligations instead of enumerating all subsets of <code>closure(!phi)</code>.</li>
+              <li><strong>Result:</strong> exact same language &amp; acceptance sets per <code>Until</code>, drastically smaller under fairness.</li>
+            </ul>
+          </div>
+          <div class="formula-box" style="font-size:13px; margin-top:8px;">
+            <strong>Key payoff:</strong> avoids building dead <code>2^|closure|</code> combinations before pruning unreachable automaton states.
+          </div>
+        </div>
+      </div>
+
+      <div class="col col-55">
+        <div class="card" style="flex:1; display:flex; flex-direction:column; justify-content:space-between;">
+          <div>
+            <h3 class="card-title">Measured Automaton Size Reduction (Verified Against Spot)</h3>
+            <table class="clean">
+              <thead>
+                <tr>
+                  <th style="width:45%;">Benchmark Property</th>
+                  <th style="width:20%;">Elementary</th>
+                  <th style="width:17%;">GPVW</th>
+                  <th style="width:18%;">NBA Savings</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>Ex 5.20: G(a -&gt; (!b U (a&amp;b)))</code></td>
+                  <td>11 → 22</td>
+                  <td><strong>6 → 6</strong></td>
+                  <td><span class="badge b-holds">3.7× smaller</span></td>
+                </tr>
+                <tr>
+                  <td><code>Semaphore: G !(crit0 &amp; crit1)</code></td>
+                  <td>6 → 6</td>
+                  <td><strong>3 → 3</strong></td>
+                  <td><span class="badge b-holds">2.0× smaller</span></td>
+                </tr>
+                <tr>
+                  <td><strong><code>Peterson --fair: G(wait1 -&gt; F crit1)</code></strong></td>
+                  <td>252 → 1,512</td>
+                  <td><strong>45 → 135</strong></td>
+                  <td><span class="badge b-holds">11.2× smaller</span></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+          <div style="font-size:13px; color:#475569; margin-top:8px;">
+            <strong>Language equivalence:</strong> both <code>elementary</code> and <code>gpvw</code> match <code>spot.translate()</code> across 12 formulas via <code>to_hoa()</code>.
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mc · Explicit-State LTL Model Checker</span>
+    <span>Slide 4 / 9</span>
+  </footer>
+</section>
+
+<!-- ======================================================================= -->
+<!-- SLIDE 5: DEGENERALIZATION & PRODUCT TS x NBA (Azzam, 2:50 - 4:10)      -->
+<!-- ======================================================================= -->
+<section class="slide" id="slide-5">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num">05</span>
+      <h2 class="slide-title">Degeneralization (GNBA → NBA) &amp; Product TS × NBA (Ch. 4)</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="tag-module">mc/automata.py</span>
+      <span class="tag-speaker">Azzam · 2:50–4:10</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="cols">
+      <div class="col col-45">
+        <div class="card">
+          <h3 class="card-title">1. Round-Robin <code>degeneralize(gnba)</code></h3>
+          <ul class="clean tight">
+            <li>GNBA requires visiting <strong>all</strong> <code>k</code> sets <code>F_0 .. F_{k-1}</code> infinitely often; cycle search checks <strong>one</strong> accepting set.</li>
+            <li>Clone states into <code>k</code> layers: <code>(q, i)</code> for <code>i ∈ 0..k-1</code>.</li>
+            <li>Leaving <code>q ∈ F_i</code> advances to layer <code>(i + 1) mod k</code>; otherwise stay in <code>i</code>.</li>
+            <li>Accept only <code>(q, 0)</code> with <code>q ∈ F_0</code>: revisiting it infinitely forces cycling through every <code>F_i</code>.</li>
+          </ul>
+        </div>
+
+        <div class="diag-box" style="flex:1;">
+          <div class="diag-caption">
+            <span>Degeneralized NBA (doublecircle = accepting)</span>
+            <span class="badge b-info">Ex 5.20: 11 × 2 = 22 states</span>
+          </div>
+          <div class="diag-stage">
+            <img src="assets/diagrams/tl_gpvw_nba.svg" alt="Degeneralized NBA">
+          </div>
+        </div>
+      </div>
+
+      <div class="col col-55">
+        <div class="card card-blue">
+          <h3 class="card-title">2. Entry-Label Product (<code>product()</code>) &amp; Lazy Mode</h3>
+          <div class="formula-box" style="margin-bottom:8px;">
+            <strong>Initial:</strong> (s0, r)  where  s0 ∈ TS.init, q0 ∈ NBA.init, r ∈ δ(q0, <strong>L(s0)</strong>)<br>
+            <strong>Edge:</strong>    (s, q) → (s', q')  iff  s → s' in TS  and  q' ∈ δ(q, <strong>L(s')</strong>)
+          </div>
+          <p style="margin:0; font-size:13.8px; line-height:1.38;">
+            <strong>On-the-fly option (<code>--algo on_the_fly</code>):</strong> runs the exact same <code>_nested_dfs()</code> core while generating <code>(s', q')</code> neighbors lazily without storing the full product first.
+          </p>
+        </div>
+
+        <div class="diag-box" style="flex:1;">
+          <div class="diag-caption">
+            <span>Product <code>TS × NBA</code> for Traffic Light checking <code>G !green</code> (orange = prefix, blue = cycle)</span>
+            <span class="badge b-viol">Cycle found → VIOLATED</span>
+          </div>
+          <div class="diag-stage">
+            <img src="assets/diagrams/tl_gpvw_prod.svg" alt="TS x NBA Product Graph">
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mc · Explicit-State LTL Model Checker</span>
+    <span>Slide 5 / 9</span>
+  </footer>
+</section>
+
+<!-- ======================================================================= -->
+<!-- SLIDE 6: SEARCH ALGORITHMS, CLI & SAFETY GUARDS (Dmytro, 4:10 - 4:55)  -->
+<!-- ======================================================================= -->
+<section class="slide" id="slide-6">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num">06</span>
+      <h2 class="slide-title">Finding Bugs: Search Algorithms &amp; Checker Safety Guards</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="tag-module">mc/search.py · mc/__main__.py</span>
+      <span class="tag-speaker">Dmytro · 4:10–4:55</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <table class="clean">
+      <thead>
+        <tr>
+          <th style="width:20%;">CLI Flag</th>
+          <th style="width:22%;">Algorithm</th>
+          <th style="width:38%;">Core Idea</th>
+          <th style="width:20%;">When to Use</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr>
+          <td><code>--algo ndfs</code> <span class="badge b-info">default</span></td>
+          <td><strong>Two-Phase Nested DFS</strong> (Ch. 4)</td>
+          <td>Outer DFS visits accepting states in post-order; inner DFS searches back to active outer stack.</td>
+          <td>Linear time <code>O(|TS × NBA|)</code> standard checks.</td>
+        </tr>
+        <tr>
+          <td><code>--algo tarjan</code></td>
+          <td><strong>Tarjan SCC Emptiness</strong></td>
+          <td>Recursive SCC decomposition; checks any nontrivial SCC with an accepting state, then extracts a BFS lasso.</td>
+          <td>Classic SCC-based verification.</td>
+        </tr>
+        <tr>
+          <td><code>--short</code> / <code>shortest</code></td>
+          <td><strong>Shortest Accepting Lasso</strong></td>
+          <td>BFS distances from init + bounded BFS inside cyclic SCCs to minimize total counterexample edges.</td>
+          <td>Minimum readable traces for slides &amp; debugging.</td>
+        </tr>
+        <tr>
+          <td><code>--algo on_the_fly</code></td>
+          <td><strong>Lazy Nested DFS</strong></td>
+          <td>Runs shared <code>_nested_dfs()</code> directly on cached <code>(s, q)</code> pairs without building the full product.</td>
+          <td>Large products or quick bug discovery.</td>
+        </tr>
+        <tr>
+          <td><code>--invariant</code></td>
+          <td><strong>Single-Pass State DFS</strong> (Ch. 3)</td>
+          <td>Tests propositional invariants (<code>P</code> or <code>G P</code>) directly on <code>TS</code> without GNBA/NBA (finite counterexample).</td>
+          <td>Fastest safety check (no <code>--fair</code>).</td>
+        </tr>
+      </tbody>
+    </table>
+
+    <div class="cols" style="flex:1;">
+      <div class="card col-50" style="display:flex; flex-direction:column; justify-content:center;">
+        <h3 class="card-title">Engineering Details That Prevent False Confidence</h3>
+        <ul class="clean tight">
+          <li><strong>Deterministic <code>state_key()</code>:</strong> sorts all states, edges, and witnesses independently of Python <code>PYTHONHASHSEED</code> randomization.</li>
+          <li><strong>Unknown proposition guard:</strong> <code>syntax_atoms(tree) - ts.ap</code> emits a clear <code>[warning]</code> to <code>stderr</code> if you misspell an AP like <code>crit2</code>.</li>
+          <li><strong>Lasso semantics:</strong> <code>Prefix</code> runs once from init; <code>Loop</code> ends where it begins and repeats forever.</li>
+        </ul>
+      </div>
+
+      <div class="cmd col-50" style="justify-content:center; font-size:12.2px;">$ python -m mc check models/ping_pong_handshake.py "G (wait &lt;-&gt; busy)" --explain
+
+=== 1. Transition System ===
+Processes: 2, States: 4, Transitions: 4, Deadlocks: 0
+=== 2. LTL -&gt; GNBA ===
+Closure (14), Elementary sets (4), Acceptance sets (1)
+=== 3. Degeneralized NBA ===  NBA: 4 states, 2 accepting
+=== 4. Product (TS x NBA) === Product: 8 states, 2 init, 8 transitions, 0 accepting
+=== 5. Emptiness Check (ndfs) === <span class="hi-green">HOLDS (no accepting cycle).</span></div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mc · Explicit-State LTL Model Checker</span>
+    <span>Slide 6 / 9</span>
+  </footer>
+</section>
+
+<!-- ======================================================================= -->
+<!-- SLIDE 7: LIVE CASE STUDY — HYMAN MUTEX BUG (Dmytro, 4:55 - 5:35)       -->
+<!-- ======================================================================= -->
+<section class="slide" id="slide-7">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num">07</span>
+      <h2 class="slide-title">Bug Caught: Hyman's Algorithm Violates Mutual Exclusion</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="tag-module">models/hyman.py · models/semaphore.py</span>
+      <span class="tag-speaker">Dmytro · 4:55–5:35</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="cols">
+      <div class="col col-62">
+        <div class="cmd" style="padding:8px 14px; font-size:12.8px;">$ python -m mc check models/hyman.py "G !(crit0 &amp; crit1)" --short --dot out.dot
+<span class="hi-red">VIOLATED</span>  <span class="hi-amber">(51 TS states · 354 product states · shortest lasso = 6 prefix + 3 loop edges)</span></div>
+
+        <div class="diag-box" style="height:260px;">
+          <div class="diag-caption">
+            <span>Hyman's Two Processes (Baier &amp; Katoen Ex. 2.10)</span>
+            <span class="badge b-warn">Non-atomic flag check + turn write</span>
+          </div>
+          <div class="diag-stage">
+            <img src="assets/diagrams/hyman_procs.svg" alt="Hyman Program Graphs">
+          </div>
+        </div>
+
+        <div class="cols" style="flex:1;">
+          <div class="card card-amber" style="flex:1.45;">
+            <h3 class="card-title">Exact Race Caught by <code>--short</code> (9 Edges)</h3>
+            <ol style="margin:0; padding-left:18px; font-size:13.8px; line-height:1.4; color:#1e293b;">
+              <li><strong>P1</strong> checks <code>flag0 == 0</code> and pauses at <code>assign1</code> <em>before</em> writing <code>turn = 1</code>.</li>
+              <li><strong>P0</strong> sets <code>flag0 = 1</code>, reads still-zero <code>turn == 0</code>, and enters <code>crit0</code>!</li>
+              <li><strong>P1</strong> resumes, writes <code>turn = 1</code>, passes <code>wait1</code>, and enters <code>crit1</code> → <strong><code>(crit0, crit1)</code>!</strong></li>
+            </ol>
+          </div>
+          <div class="card card-green" style="flex:0.85;">
+            <h3 class="card-title">Contrast: Semaphore</h3>
+            <p style="margin:0; font-size:13.5px; line-height:1.4;">
+              Atomic test-and-set on <code>sem=1</code> gives 15 TS states, 45 product states, 0 accepting cycles → <span class="badge b-holds">HOLDS</span>.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <div class="diag-box col-38">
+        <div class="diag-caption">
+          <span>Counterexample Lasso</span>
+          <span class="badge b-viol">Orange=Prefix · Blue=Loop</span>
+        </div>
+        <div class="diag-stage">
+          <img src="assets/diagrams/hyman_ce.svg" alt="Hyman Counterexample Lasso">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mc · Explicit-State LTL Model Checker</span>
+    <span>Slide 7 / 9</span>
+  </footer>
+</section>
+
+<!-- ======================================================================= -->
+<!-- SLIDE 8: WEAK FAIRNESS & PETERSON CASE STUDY (Marina, 5:35 - 6:20)     -->
+<!-- ======================================================================= -->
+<section class="slide" id="slide-8">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num">08</span>
+      <h2 class="slide-title">Weak Fairness: Solving Starvation in Peterson's Protocol</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="tag-module">mc/fairness.py · models/peterson.py</span>
+      <span class="tag-speaker">Marina · 5:35–6:20</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="cols">
+      <div class="col col-62" style="justify-content:space-between;">
+        <div class="card">
+          <h3 class="card-title">Three Checks on Peterson's Mutual Exclusion (<code>37 TS states</code>)</h3>
+          <table class="clean">
+            <thead>
+              <tr>
+                <th>Command / Property</th>
+                <th>Product States</th>
+                <th>Verdict &amp; Why</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><code>G !(crit0 &amp; crit1)</code></td>
+                <td>111 states</td>
+                <td><span class="badge b-holds">HOLDS</span> Safety never fails.</td>
+              </tr>
+              <tr>
+                <td><code>G (wait1 -&gt; F crit1)</code></td>
+                <td>295 states</td>
+                <td><span class="badge b-viol">VIOLATED</span> P0 loops in <code>idle0</code> forever!</td>
+              </tr>
+              <tr>
+                <td><code>G (wait1 -&gt; F crit1) --fair</code></td>
+                <td>2,120 states</td>
+                <td><span class="badge b-holds">HOLDS</span> P1 cannot be ignored forever.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="card card-blue">
+          <h3 class="card-title">How <code>weak_fairness()</code> Encodes Realistic Scheduling</h3>
+          <div class="formula-box" style="margin-bottom:8px;">
+            <strong>CLI transformation:</strong> ( G F (!en_0 | last_0) &amp; G F (!en_1 | last_1) )  -&gt;  phi
+          </div>
+          <ul class="clean tight">
+            <li><strong>Meaning:</strong> if process <code>i</code> stays continuously enabled (<code>en_i</code>), it must move infinitely often (<code>last_i</code>).</li>
+            <li><strong>Smart equivalence:</strong> <code>F G en_i -&gt; G F last_i</code> has the exact same negation (<code>F G en_i &amp; F G !last_i</code>) as <code>G F (!en_i | last_i)</code>, while the latter expands to <strong>fewer <code>Until</code> sets</strong> and smaller automata.</li>
+          </ul>
+        </div>
+
+        <div class="card card-amber">
+          <h3 class="card-title">Why Process 0 Starves Process 1 Without <code>--fair</code></h3>
+          <p style="margin:0; font-size:14px; line-height:1.38;">
+            In pure interleaving, the scheduler is allowed to pick P0's self-loop <code>idle0 → idle0</code> on every turn while P1 sits ready at <code>wait1</code>. Fairness removes this unrealistic trace.
+          </p>
+        </div>
+      </div>
+
+      <div class="diag-box col-38">
+        <div class="diag-caption">
+          <span>Peterson Starvation Trace (No Fairness)</span>
+          <span class="badge b-viol">P0 loops at idle0</span>
+        </div>
+        <div class="diag-stage">
+          <img src="assets/diagrams/peterson_ce.svg" alt="Peterson Starvation Counterexample">
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mc · Explicit-State LTL Model Checker</span>
+    <span>Slide 8 / 9</span>
+  </footer>
+</section>
+
+<!-- ======================================================================= -->
+<!-- SLIDE 9: TOY MODELS, VISUALIZATIONS & SPOT VALIDATION (Marina, 6:20-7:00) -->
+<!-- ======================================================================= -->
+<section class="slide" id="slide-9">
+  <header class="topbar">
+    <div class="topbar-left">
+      <span class="slide-num">09</span>
+      <h2 class="slide-title">Toy Demos, Visual Exports &amp; Independent Spot Validation</h2>
+    </div>
+    <div class="topbar-right">
+      <span class="tag-module">models/ · mc/dot.py · tests/test_spot.py</span>
+      <span class="tag-speaker">Marina · 6:20–7:00</span>
+    </div>
+  </header>
+
+  <div class="body">
+    <div class="cols" style="flex:1;">
+      <div class="diag-box" style="flex:1.45;">
+        <div class="diag-caption">
+          <span>Vending Machine (Choice vs Fairness)</span>
+          <span class="badge b-viol"><code>G(idle-&gt;F beer)</code> fails w/ --fair</span>
+        </div>
+        <div class="diag-stage">
+          <img src="assets/diagrams/vending_ts.svg" alt="Vending Machine TS">
+        </div>
+        <p class="diag-note">Fairness schedules <em>processes</em>, not internal <code>soda</code> vs <code>beer</code> choices.</p>
+      </div>
+
+      <div class="diag-box" style="flex:0.95;">
+        <div class="diag-caption">
+          <span>Deadlock Demo</span>
+          <span class="badge b-warn">Red terminal</span>
+        </div>
+        <div class="diag-stage">
+          <img src="assets/diagrams/deadlock_ts.svg" alt="Deadlock TS">
+        </div>
+        <p class="diag-note"><code>done</code> gets <code>deadlock</code> label + self-loop.</p>
+      </div>
+
+      <div class="col" style="flex:1.25;">
+        <div class="diag-box" style="flex:1;">
+          <div class="diag-caption">
+            <span>Ping-Pong Handshake (<code>SYNC_ACTIONS</code>)</span>
+            <span class="badge b-holds"><code>G(wait&lt;-&gt;busy)</code> HOLDS</span>
+          </div>
+          <div class="diag-stage">
+            <img src="assets/diagrams/pingpong_ts.svg" alt="Ping-Pong TS">
+          </div>
+        </div>
+        <div class="card" style="padding:10px 14px;">
+          <h3 class="card-title" style="margin-bottom:4px;">+ Traffic Light &amp; Ex 5.20</h3>
+          <p style="margin:0; font-size:13px; color:#1e293b; line-height:1.35;">
+            <code>traffic_light.py</code> contrasts Elementary vs GPVW on slides; <code>ex5_20.py</code> reproduces the 11-state textbook GNBA.
+          </p>
+        </div>
+      </div>
+    </div>
+
+    <div class="cols" style="flex:0 0 175px;">
+      <div class="card card-blue col-50" style="display:flex; flex-direction:column; justify-content:center;">
+        <h3 class="card-title">Complete Slide &amp; Inspection Pipeline (<code>mc/dot.py</code>)</h3>
+        <ul class="clean tight">
+          <li><code>--dot-dir DIR</code> exports 6 DOT stages: <code>00_processes</code> → <code>01_ts</code> → <code>02_gnba</code> → <code>03_nba</code> → <code>04_product</code> → <code>05_counterexample</code>.</li>
+          <li><code>to_hoa(nba)</code> exports standard <strong>HOA v1</strong> state-acceptance automata.</li>
+        </ul>
+      </div>
+
+      <div class="card card-green col-50" style="display:flex; flex-direction:column; justify-content:center;">
+        <h3 class="card-title">Independent Cross-Checks with Spot 2.17</h3>
+        <ul class="clean tight">
+          <li><strong>Automata equivalence:</strong> <code>spot.are_equivalent()</code> matches both <code>elementary</code> &amp; <code>gpvw</code> across 12 formulas.</li>
+          <li><strong>Full system checks:</strong> matches <code>spot.translate()</code> intersection across all 8 models &amp; all search modes.</li>
+          <li><strong>Test suite:</strong> <span class="badge b-holds">92 / 92 passed in WSL (0 skipped)</span> · 53 tests on Windows.</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <footer class="footer">
+    <span>mc · Explicit-State LTL Model Checker · Thank you — questions welcome!</span>
+    <span>Slide 9 / 9</span>
+  </footer>
+</section>
+
+</div>
+<script>
+  const params = new URLSearchParams(window.location.search);
+  const only = params.get("only");
+  if (only) {
+    document.body.style.background = "transparent";
+    const deck = document.querySelector(".deck");
+    deck.style.padding = "0";
+    deck.style.gap = "0";
+    document.querySelectorAll(".slide").forEach((s, idx) => {
+      if (String(idx + 1) !== only) s.style.display = "none";
+      else s.style.boxShadow = "none";
+    });
+  }
+</script>
+</body>
+</html>

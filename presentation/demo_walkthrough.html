@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>mc — Interactive Animated Bug &amp; Fairness Walkthrough</title>
+<style>
+  * { box-sizing: border-box; -webkit-print-color-adjust: exact !important; print-color-adjust: exact !important; }
+  html, body {
+    margin: 0; padding: 0;
+    width: 1280px; height: 720px;
+    background: #0b1220;
+    color: #f8fafc;
+    font-family: "Segoe UI", system-ui, sans-serif;
+    overflow: hidden;
+  }
+  .shell {
+    width: 1280px; height: 720px;
+    display: flex; flex-direction: column;
+    padding: 24px 36px 20px 36px;
+    gap: 16px;
+  }
+  .top {
+    display: flex; justify-content: space-between; align-items: center;
+    border-bottom: 1px solid #1e293b; padding-bottom: 12px;
+  }
+  .top h1 { margin: 0; font-size: 22px; color: #f8fafc; }
+  .top h1 span { color: #38bdf8; }
+  .step-pill {
+    font-family: "Cascadia Code", Consolas, monospace;
+    background: rgba(56, 189, 248, 0.14);
+    border: 1px solid rgba(56, 189, 248, 0.45);
+    color: #38bdf8; padding: 5px 14px; border-radius: 999px; font-size: 13px; font-weight: 700;
+  }
+  .stage {
+    flex: 1; display: flex; gap: 24px; min-height: 0;
+  }
+  .left-panel {
+    width: 58%; display: flex; flex-direction: column; gap: 14px;
+  }
+  .right-panel {
+    width: 42%; display: flex; flex-direction: column; gap: 12px;
+  }
+  .card {
+    background: #111827; border: 1px solid #334155; border-radius: 12px; padding: 16px 20px;
+  }
+  .card-title {
+    font-size: 12px; font-weight: 700; text-transform: uppercase; letter-spacing: 0.7px; color: #38bdf8; margin-bottom: 10px;
+  }
+  .procs {
+    display: flex; gap: 16px;
+  }
+  .proc {
+    flex: 1; background: #0f172a; border: 1.5px solid #334155; border-radius: 10px; padding: 12px;
+  }
+  .proc.active { border-color: #38bdf8; box-shadow: 0 0 0 2px rgba(56,189,248,0.22); }
+  .proc.crit { border-color: #f87171; background: rgba(220, 38, 38, 0.12); box-shadow: 0 0 0 2px rgba(248,113,113,0.3); }
+  .proc h3 { margin: 0 0 8px 0; font-size: 14px; color: #e2e8f0; display:flex; justify-content:space-between; }
+  .locs { display: flex; flex-wrap: wrap; gap: 6px; }
+  .loc {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 12.5px;
+    padding: 4px 10px; border-radius: 6px; border: 1px solid #475569; color: #94a3b8; background: #1e293b;
+  }
+  .loc.on { background: #0284c7; border-color: #38bdf8; color: #ffffff; font-weight: 700; }
+  .loc.on.critloc { background: #dc2626; border-color: #fca5a5; color: #ffffff; }
+  .vars-bar {
+    display: flex; gap: 12px;
+  }
+  .var-box {
+    flex: 1; background: #0f172a; border: 1px solid #334155; border-radius: 8px; padding: 10px 14px;
+    display: flex; justify-content: space-between; align-items: center;
+    font-family: "Cascadia Code", Consolas, monospace;
+  }
+  .var-name { color: #94a3b8; font-size: 13px; }
+  .var-val { font-size: 20px; font-weight: 800; color: #38bdf8; }
+  .var-val.changed { color: #fbbf24; }
+  .narrative {
+    flex: 1; display: flex; flex-direction: column; justify-content: center;
+    background: #0f172a; border: 1px solid #334155; border-left: 4px solid #fbbf24; border-radius: 0 10px 10px 0; padding: 16px 20px;
+  }
+  .narrative.holds { border-left-color: #34d399; }
+  .narrative.viol { border-left-color: #f87171; background: rgba(127, 29, 29, 0.25); }
+  .narrative h2 { margin: 0 0 8px 0; font-size: 18px; color: #f8fafc; }
+  .narrative p { margin: 0; font-size: 15px; line-height: 1.5; color: #cbd5e1; }
+  .trace-list {
+    flex: 1; display: flex; flex-direction: column; gap: 6px; overflow: hidden;
+  }
+  .trace-row {
+    font-family: "Cascadia Code", Consolas, monospace; font-size: 12px;
+    padding: 6px 10px; border-radius: 6px; border: 1px solid #1e293b; background: #0f172a; color: #64748b;
+    display: flex; justify-content: space-between; align-items: center;
+  }
+  .trace-row.past { color: #cbd5e1; border-color: #334155; }
+  .trace-row.curr-pref { background: rgba(245, 158, 11, 0.16); border-color: #f59e0b; color: #fde68a; font-weight: 700; }
+  .trace-row.curr-loop { background: rgba(59, 130, 246, 0.22); border-color: #60a5fa; color: #bfdbfe; font-weight: 700; }
+  .trace-row.curr-holds { background: rgba(16, 185, 129, 0.2); border-color: #34d399; color: #a7f3d0; font-weight: 700; }
+  .trace-row.curr-crit { background: rgba(220, 38, 38, 0.26); border-color: #f87171; color: #fecaca; font-weight: 700; }
+  .controls {
+    display: flex; justify-content: space-between; align-items: center;
+    border-top: 1px solid #1e293b; padding-top: 10px;
+  }
+  .btn-row { display: flex; gap: 8px; }
+  button {
+    background: #1e293b; color: #e2e8f0; border: 1px solid #475569; border-radius: 6px;
+    padding: 6px 14px; font-size: 13px; font-weight: 600; cursor: pointer;
+  }
+  button:hover { background: #334155; }
+  .progress { flex: 1; height: 6px; background: #1e293b; border-radius: 999px; margin: 0 20px; overflow: hidden; }
+  .progress-fill { height: 100%; background: #38bdf8; transition: width 0.25s ease; }
+</style>
+</head>
+<body>
+<div class="shell">
+  <div class="top">
+    <h1><span>mc</span> Animated Walkthrough — Catching Hyman's Mutex Race &amp; Fixing Peterson Starvation</h1>
+    <div class="step-pill" id="step-pill">STEP 1 / 12</div>
+  </div>
+
+  <div class="stage">
+    <div class="left-panel">
+      <div class="card">
+        <div class="card-title" id="model-header">models/hyman.py · G !(crit0 &amp; crit1) · --short</div>
+        <div class="procs">
+          <div class="proc" id="p0-box">
+            <h3><span>Process 0</span><span id="p0-tag" style="font-size:11px;color:#94a3b8;">idle</span></h3>
+            <div class="locs" id="p0-locs"></div>
+          </div>
+          <div class="proc" id="p1-box">
+            <h3><span>Process 1</span><span id="p1-tag" style="font-size:11px;color:#94a3b8;">idle</span></h3>
+            <div class="locs" id="p1-locs"></div>
+          </div>
+        </div>
+        <div class="vars-bar" style="margin-top:12px;" id="vars-bar"></div>
+      </div>
+
+      <div class="narrative" id="narrative">
+        <h2 id="nar-title">Loading...</h2>
+        <p id="nar-body"></p>
+      </div>
+    </div>
+
+    <div class="right-panel card">
+      <div class="card-title" id="trace-title">Counterexample Lasso Execution (TS × NBA)</div>
+      <div class="trace-list" id="trace-list"></div>
+    </div>
+  </div>
+
+  <div class="controls">
+    <div class="btn-row" id="btn-row">
+      <button onclick="prevStep()">◀ Prev</button>
+      <button onclick="togglePlay()" id="play-btn">Pause</button>
+      <button onclick="nextStep()">Next ▶</button>
+    </div>
+    <div class="progress"><div class="progress-fill" id="prog"></div></div>
+    <div style="font-size:12.5px; color:#94a3b8;" id="foot-info">Pure Python 3.11+ · Verified with Spot 2.17 (92/92)</div>
+  </div>
+</div>
+
+<script>
+const STEPS = [
+  {
+    model: "Pipeline Overview · python -m mc check models/hyman.py \"G !(crit0 & crit1)\" --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "idle0", l1: "idle1", active: -1, last: "None",
+    vars: {flag0: 0, flag1: 0, turn: 0}, changed: [],
+    kind: "pref", title: "Step 1: Initial State (All Flags Zero, turn = 0)",
+    body: "Unfolding models/hyman.py produces 51 TS states and 354 product states with !phi = true U (crit0 & crit1). Search begins at the initial state where both processes are idle."
+  },
+  {
+    model: "models/hyman.py · G !(crit0 & crit1) · --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "idle0", l1: "wait1", active: 1, last: "1",
+    vars: {flag0: 0, flag1: 1, turn: 0}, changed: ["flag1"],
+    kind: "pref", title: "Step 2: Process 1 Requests Critical Section",
+    body: "Process 1 moves idle1 -> wait1 and raises flag1 = 1. Because turn == 0 (not P1's turn), P1 cannot enter crit1 directly."
+  },
+  {
+    model: "models/hyman.py · G !(crit0 & crit1) · --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "idle0", l1: "spin1", active: 1, last: "1",
+    vars: {flag0: 0, flag1: 1, turn: 0}, changed: [],
+    kind: "pref", title: "Step 3: Process 1 Enters Spin Check",
+    body: "Since turn != 1, Process 1 takes wait1 -> spin1 to check whether Process 0's flag is currently zero."
+  },
+  {
+    model: "models/hyman.py · G !(crit0 & crit1) · --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "idle0", l1: "assign1", active: 1, last: "1",
+    vars: {flag0: 0, flag1: 1, turn: 0}, changed: [],
+    kind: "pref", title: "Step 4: P1 Sees flag0 == 0 and Pauses Before Setting turn!",
+    body: "Guard !flag0 holds! P1 advances to assign1 — it is now committed to writing turn = 1 next, but has NOT written turn yet."
+  },
+  {
+    model: "models/hyman.py · G !(crit0 & crit1) · --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "wait0", l1: "assign1", active: 0, last: "0",
+    vars: {flag0: 1, flag1: 1, turn: 0}, changed: ["flag0"],
+    kind: "pref", title: "Step 5: Context Switch! Process 0 Wakes Up",
+    body: "While P1 pauses at assign1, scheduler switches to P0. Process 0 sets flag0 = 1 and enters wait0 — and turn is STILL 0!"
+  },
+  {
+    model: "models/hyman.py · G !(crit0 & crit1) · --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "crit0", l1: "assign1", active: 0, last: "0",
+    vars: {flag0: 1, flag1: 1, turn: 0}, changed: [],
+    kind: "pref", title: "Step 6: Process 0 Enters crit0 Safely...",
+    body: "Because turn == 0, Process 0 passes its wait0 guard straight into crit0, assuming nobody else is about to overwrite turn."
+  },
+  {
+    model: "models/hyman.py · G !(crit0 & crit1) · --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "crit0", l1: "wait1", active: 1, last: "1",
+    vars: {flag0: 1, flag1: 1, turn: 1}, changed: ["turn"],
+    kind: "loop", title: "Step 7 (Loop Entry): P1 Resumes & Overwrites turn = 1",
+    body: "Process 1 finally completes assign1 -> wait1 by setting turn = 1. Now turn belongs to P1 even though P0 is already inside crit0!"
+  },
+  {
+    model: "models/hyman.py · G !(crit0 & crit1) · --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "crit0", l1: "crit1", active: 1, last: "1",
+    vars: {flag0: 1, flag1: 1, turn: 1}, changed: [],
+    kind: "crit", title: "Step 8: MUTUAL EXCLUSION VIOLATED — (crit0, crit1)!",
+    body: "Process 1 passes wait1 (since turn == 1) and enters crit1 while Process 0 is STILL in crit0! Accepting state visited on infinite loop."
+  },
+  {
+    model: "models/hyman.py · G !(crit0 & crit1) · --short",
+    p0List: ["idle0","wait0","spin0","assign0","crit0"], p1List: ["idle1","wait1","spin1","assign1","crit1"],
+    l0: "crit0", l1: "idle1", active: 1, last: "1",
+    vars: {flag0: 1, flag1: 0, turn: 1}, changed: ["flag1"],
+    kind: "loop", title: "Step 9: Loop Continues — P1 Exits to idle1 and Returns",
+    body: "P1 exits crit1 -> idle1 and re-enters wait1 (closing the blue lasso loop forever). Contrast: Semaphore fixes this atomically -> HOLDS (45 product states)."
+  },
+  {
+    model: "models/peterson.py · G (wait1 -> F crit1) [NO FAIRNESS]",
+    p0List: ["idle0","request0","wait0","crit0"], p1List: ["idle1","request1","wait1","crit1"],
+    l0: "idle0", l1: "wait1", active: 0, last: "0",
+    vars: {flag0: 0, flag1: 1, turn: 0}, changed: [],
+    kind: "loop", title: "Step 10: Peterson Without --fair — Starvation Loop!",
+    body: "Peterson guarantees mutual exclusion (111 prod states -> HOLDS), yet G(wait1 -> F crit1) FAILS without fairness: P0 keeps taking idle0 -> idle0 while P1 waits forever at wait1."
+  },
+  {
+    model: "models/peterson.py · G (wait1 -> F crit1) --fair --gpvw",
+    p0List: ["idle0","request0","wait0","crit0"], p1List: ["idle1","request1","wait1","crit1"],
+    l0: "wait0", l1: "crit1", active: 1, last: "1",
+    vars: {flag0: 1, flag1: 1, turn: 1}, changed: ["flag0","turn"],
+    kind: "holds", title: "Step 11: With --fair — G F (!en_i | last_i) Forces Progress!",
+    body: "Weak fairness forbids ignoring a continuously enabled process. GPVW shrinks fair Peterson NBA by 11.2× (1,512 -> 135 states), and liveness HOLDS."
+  },
+  {
+    model: "Independent Cross-Check · WSL Ubuntu · Spot 2.17",
+    p0List: ["Model TS","GNBA/NBA","Product","Search"], p1List: ["6 Stages DOT","HOA v1","Spot 2.17","92/92 Pass"],
+    l0: "Search", l1: "92/92 Pass", active: 1, last: "verified",
+    vars: {Tests: 92, Skipped: 0, Models: 8}, changed: [],
+    kind: "holds", title: "Step 12: Validated Against Spot 2.17 (92 / 92 Tests Passing)",
+    body: "All 6 DOT visualization stages export cleanly to SVG, to_hoa() matches Spot across 12 formulas (elementary + gpvw), and all 8 models pass Spot cross-checks."
+  }
+];
+
+let idx = 0;
+let playing = true;
+let timer = null;
+
+function render() {
+  const s = STEPS[idx];
+  document.getElementById("step-pill").textContent = `STEP ${idx + 1} / ${STEPS.length}`;
+  document.getElementById("model-header").textContent = s.model;
+  document.getElementById("prog").style.width = `${((idx + 1) / STEPS.length) * 100}%`;
+
+  const p0Box = document.getElementById("p0-box");
+  const p1Box = document.getElementById("p1-box");
+  p0Box.className = "proc" + (s.kind === "crit" ? " crit" : s.active === 0 ? " active" : "");
+  p1Box.className = "proc" + (s.kind === "crit" ? " crit" : s.active === 1 ? " active" : "");
+  document.getElementById("p0-tag").textContent = s.active === 0 ? "EXECUTED" : "waiting";
+  document.getElementById("p1-tag").textContent = s.active === 1 ? "EXECUTED" : "waiting";
+
+  document.getElementById("p0-locs").innerHTML = s.p0List.map(l => {
+    const cls = "loc" + (l === s.l0 ? " on" + (s.kind === "crit" && l.includes("crit") ? " critloc" : "") : "");
+    return `<span class="${cls}">${l}</span>`;
+  }).join("");
+  document.getElementById("p1-locs").innerHTML = s.p1List.map(l => {
+    const cls = "loc" + (l === s.l1 ? " on" + (s.kind === "crit" && l.includes("crit") ? " critloc" : "") : "");
+    return `<span class="${cls}">${l}</span>`;
+  }).join("");
+
+  document.getElementById("vars-bar").innerHTML = Object.entries(s.vars).map(([k, v]) => {
+    const ch = s.changed.includes(k) ? " changed" : "";
+    return `<div class="var-box"><span class="var-name">${k}</span><span class="var-val${ch}">${v}</span></div>`;
+  }).join("") + `<div class="var-box"><span class="var-name">last</span><span class="var-val">${s.last}</span></div>`;
+
+  const nar = document.getElementById("narrative");
+  nar.className = "narrative" + (s.kind === "crit" ? " viol" : s.kind === "holds" ? " holds" : "");
+  document.getElementById("nar-title").textContent = s.title;
+  document.getElementById("nar-body").textContent = s.body;
+
+  document.getElementById("trace-list").innerHTML = STEPS.map((st, i) => {
+    let cls = "trace-row";
+    if (i < idx) cls += " past";
+    if (i === idx) cls += st.kind === "crit" ? " curr-crit" : (st.kind === "loop" ? " curr-loop" : (st.kind === "holds" ? " curr-holds" : " curr-pref"));
+    const badge = st.kind === "crit" ? "BUG!" : st.kind === "loop" ? "LOOP" : st.kind === "holds" ? "PASS" : "PREF";
+    return `<div class="${cls}"><span>${i + 1}. (${st.l0}, ${st.l1})</span><span>${badge}</span></div>`;
+  }).join("");
+}
+
+function nextStep() { idx = (idx + 1) % STEPS.length; render(); }
+function prevStep() { idx = (idx - 1 + STEPS.length) % STEPS.length; render(); }
+function togglePlay() {
+  playing = !playing;
+  document.getElementById("play-btn").textContent = playing ? "Pause" : "Play";
+  if (playing) startLoop(); else clearInterval(timer);
+}
+function startLoop() {
+  clearInterval(timer);
+  timer = setInterval(nextStep, 2200);
+}
+
+const params = new URLSearchParams(window.location.search);
+const frame = params.get("frame");
+if (frame) {
+  document.getElementById("btn-row").style.visibility = "hidden";
+  idx = Math.max(0, Math.min(STEPS.length - 1, parseInt(frame, 10) - 1));
+  render();
+} else {
+  render();
+  startLoop();
+}
+</script>
+</body>
+</html>
+
