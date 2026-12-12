@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Explain how Spot independently checks both our NBA translations (via HOA) and model checks.
 # Explain why Spot is optional and how to distinguish a skipped test from a pass.

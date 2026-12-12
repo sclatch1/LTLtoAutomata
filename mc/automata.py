@@ -1,4 +1,3 @@
-# Person 3 — Azzam
 # Notes for demo:
 # - degeneralize(): turns GNBA acceptance sets into round-robin NBA copies.
 # - product(): builds reachable TS x NBA pairs, reading destination labels on moves.

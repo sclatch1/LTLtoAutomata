@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Distinguish safety, liveness, weak fairness and strong fairness.
 # Explain enabled versus scheduled using en_i and last_i.

@@ -1,4 +1,3 @@
-# Person 4 — Dmytro
 # Notes for demo:
 # - invariant_path(): single DFS for state invariants (chapter 3).
 # - nested_dfs(): shared two-phase DFS for accepting cycles (chapter 4).

@@ -1,4 +1,3 @@
-# Person 1 — Victor
 # Notes for demo:
 # - compose() handles both interleaving and synchronous handshaking.
 # - State = (locations, sorted_vars, last_mover) to support en_i and last_i labels.

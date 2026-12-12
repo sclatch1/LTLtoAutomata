@@ -1,4 +1,3 @@
-# Person 2 — David
 # Notes for demo:
 # - parse() handles precedence and right-associative -> and U.
 # - basic() rewrites F, G, |, ->, <-> and false to core LTL.

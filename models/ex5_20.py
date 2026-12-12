@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Walk through Exercise 5.20 (p. 307) directly as a 4-state TS with labels a and b.
 # Trace the 11-state GNBA for !(G (a -> (!b U (a & b)))) and its counterexample.

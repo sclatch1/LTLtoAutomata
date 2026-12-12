@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # Notes for demo:
 # - Export ProgramGraph, TS, GNBA, NBA, TS x NBA and counterexamples to Graphviz DOT.
 # - Repeated model states stay separate by position (n0, n1, ...).

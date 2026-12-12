@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Trace the hand-made GNBA and check the acceptance counter with Azzam.
 # Explain how the tests catch parser, initial-letter, DFS and loop-output errors.

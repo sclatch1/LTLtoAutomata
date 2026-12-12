@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Show an interleaving where both processes enter their critical sections.
 # Identify the gap between reading the other flag and writing turn.

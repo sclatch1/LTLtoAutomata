@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Show how a terminal location (done) triggers a deadlock warning and self-loop.
 # Explain why G !deadlock fails while F deadlock also fails (the retry loop avoids done).

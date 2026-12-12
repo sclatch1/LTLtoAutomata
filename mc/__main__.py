@@ -1,4 +1,3 @@
-# Person 4 — Dmytro
 # Notes for demo:
 # - states prints reachable states (with -v labels/edges or --dot graph).
 # - check runs LTL -> GNBA -> NBA -> product -> cycle search (or --invariant DFS).

@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Compare interleaving vs synchronous handshaking on Client and Server.
 # Show why G (wait <-> busy) holds only when send_req and send_ack synchronize.

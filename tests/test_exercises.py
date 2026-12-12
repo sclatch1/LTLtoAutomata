@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Reproduce the hand-solved counts with David and trace the example words.
 # Explain how a finite graph represents a repeating word and why checking

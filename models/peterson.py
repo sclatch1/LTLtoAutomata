@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Trace both flags and turn when both processes request entry.
 # Explain mutual exclusion and demonstrate how an idle process can starve

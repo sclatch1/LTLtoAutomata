@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Trace coin insertion and the nondeterministic choice between soda and beer.
 # Explain why G (idle -> F beer) fails even with --fair (choice vs fairness).

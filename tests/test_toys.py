@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Walk through each non-mutex toy model's exact state count and expected verdicts.
 # Explain why vending_machine violates G (idle -> F beer) even under --fair.

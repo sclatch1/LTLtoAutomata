@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Trace the cyclic red -> green -> yellow -> red transitions on a slide.
 # Explain why red appears twice in the TS (init vs returning from yellow with last=0).

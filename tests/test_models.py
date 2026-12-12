@@ -1,4 +1,3 @@
-# Person 5 — Marina
 # What to be ready to explain
 # Justify each expected verdict and explain the two semaphore counts.
 # Demonstrate why Peterson progress depends on fairness.
