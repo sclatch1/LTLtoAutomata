@@ -1,0 +1,13 @@
+digraph transition_system {
+  rankdir=LR;
+  s0 [label="idle, ready\ninit\nen_0", shape=box, style="rounded,filled,bold", fillcolor="#e8f5e9", color="#2e7d32"];
+  __init_s0 [shape=point, width=0.1];
+  __init_s0 -> s0;
+  s1 [label="idle, ready\nlast=0,1\nen_0, last_0, last_1", shape=box, style=rounded];
+  s2 [label="req, ready\nlast=0\nen_0, en_1, last_0", shape=box, style=rounded];
+  s3 [label="wait, busy\nlast=0,1\nen_0, en_1, last_0, last_1", shape=box, style=rounded];
+  s0 -> s2;
+  s1 -> s2;
+  s2 -> s3;
+  s3 -> s1;
+}

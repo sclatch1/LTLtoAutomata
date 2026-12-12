@@ -1,0 +1,14 @@
+digraph processes {
+  rankdir=LR;
+  subgraph cluster_0 {
+    label="Process 0";
+    p0_start [shape=point, width=0.1];
+    p0_start -> p0_1;
+    p0_0 [label="green", shape=box, style=rounded];
+    p0_1 [label="red", shape=box, style="rounded,bold"];
+    p0_2 [label="yellow", shape=box, style=rounded];
+    p0_1 -> p0_0 [label="e0"];
+    p0_0 -> p0_2 [label="e1"];
+    p0_2 -> p0_1 [label="e2"];
+  }
+}

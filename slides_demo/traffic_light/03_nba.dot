@@ -1,0 +1,16 @@
+digraph nba {
+  rankdir=LR;
+  n0 [label="(q0, #0)\ngreen, (true U green)", shape=doublecircle, style=filled, fillcolor="#e8f5e9"];
+  __init_n0 [shape=point, width=0.1];
+  __init_n0 -> n0;
+  n1 [label="(q1, #0)\n(true U green), !green", shape=ellipse];
+  __init_n1 [shape=point, width=0.1];
+  __init_n1 -> n1;
+  n2 [label="(q2, #0)\n!green, !(true U green)", shape=doublecircle, style=filled, fillcolor="#e8f5e9"];
+  n0 -> n0 [label="{green}"];
+  n0 -> n1 [label="{green}"];
+  n0 -> n2 [label="{green}"];
+  n1 -> n0 [label="∅"];
+  n1 -> n1 [label="∅"];
+  n2 -> n2 [label="∅"];
+}

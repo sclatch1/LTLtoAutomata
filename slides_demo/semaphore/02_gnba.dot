@@ -1,0 +1,33 @@
+digraph gnba {
+  rankdir=LR;
+  q0 [label="q0\ncrit0, (true U (crit0 & crit1)),\n!crit1, !(crit0 & crit1)", shape=box, style=rounded, peripheries=2];
+  __init_q0 [shape=point, width=0.1];
+  __init_q0 -> q0;
+  q1 [label="q1\ncrit0, !crit1,\n!(crit0 & crit1), !(true U (crit0 & crit1))\n[F0]", shape=box, style="rounded,filled", fillcolor="#e8f5e9", color="#2e7d32"];
+  q2 [label="q2\ncrit1, (true U (crit0 & crit1)),\n!crit0, !(crit0 & crit1)", shape=box, style=rounded, peripheries=2];
+  __init_q2 [shape=point, width=0.1];
+  __init_q2 -> q2;
+  q3 [label="q3\ncrit1, !crit0,\n!(crit0 & crit1), !(true U (crit0 & crit1))\n[F0]", shape=box, style="rounded,filled", fillcolor="#e8f5e9", color="#2e7d32"];
+  q4 [label="q4\n(true U (crit0 & crit1)), !crit0,\n!crit1, !(crit0 & crit1)", shape=box, style=rounded, peripheries=2];
+  __init_q4 [shape=point, width=0.1];
+  __init_q4 -> q4;
+  q5 [label="q5\n!crit0, !crit1,\n!(crit0 & crit1), !(true U (crit0 & crit1))\n[F0]", shape=box, style="rounded,filled", fillcolor="#e8f5e9", color="#2e7d32"];
+  q0 -> q0 [label="{crit0}"];
+  q0 -> q2 [label="{crit0}"];
+  q0 -> q4 [label="{crit0}"];
+  q1 -> q1 [label="{crit0}"];
+  q1 -> q3 [label="{crit0}"];
+  q1 -> q5 [label="{crit0}"];
+  q2 -> q0 [label="{crit1}"];
+  q2 -> q2 [label="{crit1}"];
+  q2 -> q4 [label="{crit1}"];
+  q3 -> q1 [label="{crit1}"];
+  q3 -> q3 [label="{crit1}"];
+  q3 -> q5 [label="{crit1}"];
+  q4 -> q0 [label="∅"];
+  q4 -> q2 [label="∅"];
+  q4 -> q4 [label="∅"];
+  q5 -> q1 [label="∅"];
+  q5 -> q3 [label="∅"];
+  q5 -> q5 [label="∅"];
+}

@@ -1,0 +1,19 @@
+digraph nba {
+  rankdir=LR;
+  n0 [label="(q0, #0)\nbusy, wait,\n(!(wait & !busy) & !(busy & !wait)), (true U !(!(wait & !busy) & !(busy & !wait))),\n!(busy & !wait), !(wait & !busy)", shape=ellipse];
+  __init_n0 [shape=point, width=0.1];
+  __init_n0 -> n0;
+  n1 [label="(q1, #0)\nbusy, wait,\n(!(wait & !busy) & !(busy & !wait)), !(busy & !wait),\n!(wait & !busy), !(true U !(!(wait & !busy) & !(busy & !wait)))", shape=doublecircle, style=filled, fillcolor="#e8f5e9"];
+  n2 [label="(q2, #0)\n(!(wait & !busy) & !(busy & !wait)), (true U !(!(wait & !busy) & !(busy & !wait))),\n!busy, !wait,\n!(busy & !wait), !(wait & !busy)", shape=ellipse];
+  __init_n2 [shape=point, width=0.1];
+  __init_n2 -> n2;
+  n3 [label="(q3, #0)\n(!(wait & !busy) & !(busy & !wait)), !busy,\n!wait, !(busy & !wait),\n!(wait & !busy), !(true U !(!(wait & !busy) & !(busy & !wait)))", shape=doublecircle, style=filled, fillcolor="#e8f5e9"];
+  n0 -> n0 [label="{busy, wait}"];
+  n0 -> n2 [label="{busy, wait}"];
+  n1 -> n1 [label="{busy, wait}"];
+  n1 -> n3 [label="{busy, wait}"];
+  n2 -> n0 [label="∅"];
+  n2 -> n2 [label="∅"];
+  n3 -> n1 [label="∅"];
+  n3 -> n3 [label="∅"];
+}

@@ -1,0 +1,15 @@
+digraph transition_system {
+  rankdir=LR;
+  s0 [label="0\n∅", shape=box, style="rounded,filled,bold", fillcolor="#e8f5e9", color="#2e7d32"];
+  __init_s0 [shape=point, width=0.1];
+  __init_s0 -> s0;
+  s1 [label="1\n{b}", shape=box, style=rounded];
+  s2 [label="2\n{a, b}", shape=box, style=rounded];
+  s3 [label="3\n{a}", shape=box, style=rounded];
+  s0 -> s1;
+  s0 -> s3;
+  s1 -> s2;
+  s2 -> s3;
+  s3 -> s0;
+  s3 -> s2;
+}

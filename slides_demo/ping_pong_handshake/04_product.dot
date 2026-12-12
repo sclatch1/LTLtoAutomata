@@ -1,0 +1,23 @@
+digraph product {
+  rankdir=LR;
+  p0 [label="idle, ready\ninit\n[q0#0]", shape=box, style="rounded,filled", fillcolor=white];
+  __init_p0 [shape=point, width=0.1];
+  __init_p0 -> p0;
+  p1 [label="idle, ready\ninit\n[q1#0]", shape=box, style="rounded,filled", fillcolor=white];
+  __init_p1 [shape=point, width=0.1];
+  __init_p1 -> p1;
+  p2 [label="idle, ready\nlast=0,1\n[q0#0]", shape=box, style="rounded,filled", fillcolor=white];
+  p3 [label="idle, ready\nlast=0,1\n[q1#0]", shape=box, style="rounded,filled", fillcolor=white];
+  p4 [label="req, ready\nlast=0\n[q0#0]", shape=box, style="rounded,filled", fillcolor=white];
+  p5 [label="req, ready\nlast=0\n[q1#0]", shape=box, style="rounded,filled", fillcolor=white];
+  p6 [label="wait, busy\nlast=0,1\n[q0#0]", shape=box, style="rounded,filled", fillcolor=white];
+  p7 [label="wait, busy\nlast=0,1\n[q1#0]", shape=box, style="rounded,filled", fillcolor=white];
+  p1 -> p4;
+  p1 -> p5;
+  p3 -> p4;
+  p3 -> p5;
+  p4 -> p6;
+  p4 -> p7;
+  p7 -> p2;
+  p7 -> p3;
+}

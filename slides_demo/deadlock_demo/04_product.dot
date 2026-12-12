@@ -1,0 +1,28 @@
+digraph product {
+  rankdir=LR;
+  p0 [label="done\nlast=0\n[q0#0]", shape=doublecircle, style=filled, fillcolor="#e3f2fd", color=blue];
+  p1 [label="done\nlast=0\n[q2#0]", shape=doublecircle, style=filled, fillcolor=white, color=gray65, fontcolor=gray45];
+  p2 [label="done\nlast=0\n[q1#0]", shape=box, style="rounded,filled", fillcolor=white, color=gray65, fontcolor=gray45];
+  p3 [label="start\ninit\n[q0#0]", shape=doublecircle, style=filled, fillcolor=white, color=gray65, fontcolor=gray45];
+  __init_p3 [shape=point, width=0.1];
+  __init_p3 -> p3;
+  p4 [label="start\ninit\n[q1#0]", shape=box, style="rounded,filled", fillcolor="#fff3e0", color=darkorange];
+  __init_p4 [shape=point, width=0.1];
+  __init_p4 -> p4;
+  p5 [label="start\nlast=0\n[q0#0]", shape=doublecircle, style=filled, fillcolor=white, color=gray65, fontcolor=gray45];
+  p6 [label="start\nlast=0\n[q1#0]", shape=box, style="rounded,filled", fillcolor=white, color=gray65, fontcolor=gray45];
+  p7 [label="step1\nlast=0\n[q0#0]", shape=doublecircle, style=filled, fillcolor="#fff3e0", color=darkorange];
+  p8 [label="step1\nlast=0\n[q1#0]", shape=box, style="rounded,filled", fillcolor=white, color=gray65, fontcolor=gray45];
+  p0 -> p0 [color=blue, penwidth=2.5];
+  p0 -> p1 [color=gray65];
+  p0 -> p2 [color=gray65];
+  p4 -> p7 [color=darkorange, penwidth=2.0];
+  p4 -> p8 [color=gray65];
+  p6 -> p7 [color=gray65];
+  p6 -> p8 [color=gray65];
+  p7 -> p0 [color=darkorange, penwidth=2.0];
+  p7 -> p1 [color=gray65];
+  p7 -> p2 [color=gray65];
+  p8 -> p5 [color=gray65];
+  p8 -> p6 [color=gray65];
+}

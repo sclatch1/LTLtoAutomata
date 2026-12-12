@@ -1,0 +1,16 @@
+digraph gnba {
+  rankdir=LR;
+  q0 [label="q0\ngreen, (true U green)\n[F0]", shape=box, style="rounded,filled", fillcolor="#e8f5e9", color="#2e7d32", peripheries=2];
+  __init_q0 [shape=point, width=0.1];
+  __init_q0 -> q0;
+  q1 [label="q1\n(true U green), !green", shape=box, style=rounded, peripheries=2];
+  __init_q1 [shape=point, width=0.1];
+  __init_q1 -> q1;
+  q2 [label="q2\n!green, !(true U green)\n[F0]", shape=box, style="rounded,filled", fillcolor="#e8f5e9", color="#2e7d32"];
+  q0 -> q0 [label="{green}"];
+  q0 -> q1 [label="{green}"];
+  q0 -> q2 [label="{green}"];
+  q1 -> q0 [label="∅"];
+  q1 -> q1 [label="∅"];
+  q2 -> q2 [label="∅"];
+}

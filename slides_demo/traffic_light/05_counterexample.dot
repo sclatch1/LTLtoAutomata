@@ -1,0 +1,17 @@
+digraph counterexample {
+  rankdir=TB;
+  __start [shape=point, width=0.1];
+  __start -> n0;
+  n0 [label="red\ninit", shape=box, style="rounded,filled", fillcolor="#e8f5e9", color="#2e7d32"];
+  n0 -> n1 [color=darkorange, penwidth=1.5];
+  n1 [label="green\nlast=0", shape=box, style="rounded,filled", fillcolor="#fff8e1", color=darkorange];
+  n1 -> n2 [color=darkorange, penwidth=1.5];
+  n2 [label="yellow\nlast=0", shape=box, style="rounded,filled", fillcolor="#fff8e1", color=darkorange];
+  n2 -> n3 [color=darkorange, penwidth=1.5];
+  n3 [label="red\nlast=0", shape=box, style="rounded,filled", fillcolor="#e3f2fd", color=blue, penwidth=2];
+  n3 -> n4 [color=blue, penwidth=2];
+  n4 [label="green\nlast=0", shape=box, style="rounded,filled", fillcolor="#f5f9ff", color=blue];
+  n4 -> n5 [color=blue, penwidth=2];
+  n5 [label="yellow\nlast=0", shape=box, style="rounded,filled", fillcolor="#f5f9ff", color=blue];
+  n5 -> n3 [color=blue, penwidth=2];
+}

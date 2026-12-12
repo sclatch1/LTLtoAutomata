@@ -1,0 +1,19 @@
+digraph gnba {
+  rankdir=LR;
+  q0 [label="q0\nbusy, wait,\n(!(wait & !busy) & !(busy & !wait)), (true U !(!(wait & !busy) & !(busy & !wait))),\n!(busy & !wait), !(wait & !busy)", shape=box, style=rounded, peripheries=2];
+  __init_q0 [shape=point, width=0.1];
+  __init_q0 -> q0;
+  q1 [label="q1\nbusy, wait,\n(!(wait & !busy) & !(busy & !wait)), !(busy & !wait),\n!(wait & !busy), !(true U !(!(wait & !busy) & !(busy & !wait)))\n[F0]", shape=box, style="rounded,filled", fillcolor="#e8f5e9", color="#2e7d32"];
+  q2 [label="q2\n(!(wait & !busy) & !(busy & !wait)), (true U !(!(wait & !busy) & !(busy & !wait))),\n!busy, !wait,\n!(busy & !wait), !(wait & !busy)", shape=box, style=rounded, peripheries=2];
+  __init_q2 [shape=point, width=0.1];
+  __init_q2 -> q2;
+  q3 [label="q3\n(!(wait & !busy) & !(busy & !wait)), !busy,\n!wait, !(busy & !wait),\n!(wait & !busy), !(true U !(!(wait & !busy) & !(busy & !wait)))\n[F0]", shape=box, style="rounded,filled", fillcolor="#e8f5e9", color="#2e7d32"];
+  q0 -> q0 [label="{busy, wait}"];
+  q0 -> q2 [label="{busy, wait}"];
+  q1 -> q1 [label="{busy, wait}"];
+  q1 -> q3 [label="{busy, wait}"];
+  q2 -> q0 [label="∅"];
+  q2 -> q2 [label="∅"];
+  q3 -> q1 [label="∅"];
+  q3 -> q3 [label="∅"];
+}
