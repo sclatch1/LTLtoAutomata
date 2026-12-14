@@ -50,3 +50,14 @@ def test_search_and_dot(tmp_path):
     output = tmp_path / "loop.dot"
     dot.write_dot(witness, output)
     assert "n2 -> n1" in output.read_text()
+
+
+def test_tarjan_reachable_components():
+    edges = {0: {1}, 1: {2}, 2: {1, 3}, 3: {3}, 4: {4}, 5: set()}
+    ts = TS(set(edges), {0, 5}, edges, {s: frozenset() for s in edges}, frozenset())
+    groups = list(search.components(ts, {}))
+    assert len(groups) == 4
+    assert {frozenset(g) for g in groups} == set(map(frozenset, [{0}, {1, 2}, {3}, {5}]))
+    assert search.tarjan(ts, {0, 4, 5}) is None
+    assert search.tarjan(ts, {2}) == ([0, 1, 2], [2, 1, 2])
+    assert search.tarjan(ts, {3}) == ([0, 1, 2, 3], [3, 3])

@@ -25,11 +25,12 @@ def load(path: Path) -> tuple[TS, int]:
     return ts, len(processes)
 
 
-def check(ts: TS, phi: Formula) -> search.Lasso | None:
+def check(ts: TS, phi: Formula, *, tarjan: bool = False) -> search.Lasso | None:
     """Request a counterexample to phi using the Büchi product (chapters 4–5)."""
     nba = automata.degeneralize(ltl.gnba(ltl.negate(phi), set(ts.label.values())))
     product, accepting = automata.product(ts, nba)
-    witness = search.nested_dfs(product, accepting)
+    find_cycle = search.tarjan if tarjan else search.nested_dfs
+    witness = find_cycle(product, accepting)
     if witness is None:
         return None
     prefix, loop = witness
@@ -45,6 +46,7 @@ def main() -> None:
     verify.add_argument("model", type=Path)
     verify.add_argument("formula")
     verify.add_argument("--fair", action="store_true", help="assume weak fairness")
+    verify.add_argument("--tarjan", action="store_true", help="use Tarjan SCC search")
     verify.add_argument("--dot", type=Path, help="write a counterexample as DOT")
     args = parser.parse_args()
 
@@ -58,7 +60,7 @@ def main() -> None:
         tree = ltl.parse(args.formula)
         if args.fair:
             tree = fairness.weak_fairness(tree, count)
-        witness = check(ts, ltl.basic(tree))
+        witness = check(ts, ltl.basic(tree), tarjan=args.tarjan)
         if witness is None:
             print("HOLDS")
         else:

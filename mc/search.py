@@ -8,7 +8,7 @@
 
 """Invariant and accepting-cycle searches (chapters 3 and 4)."""
 
-from collections.abc import Callable
+from collections.abc import Callable, Iterator
 
 from .structures import State, TS
 
@@ -85,6 +85,66 @@ def nested_dfs(ts: TS, accepting: set[State]) -> Lasso | None:
                     loop = cycle(ts, s)
                     if loop is not None:
                         return path(parent, s), loop
+    return None
+
+
+def components(ts: TS, parent: dict[State, State]) -> Iterator[set[State]]:
+    """Find reachable strongly connected components with iterative Tarjan DFS."""
+    index: dict[State, int] = {}
+    low: dict[State, int] = {}
+    active: set[State] = set()
+    stack: list[State] = []
+
+    def enter(s: State) -> tuple[State, Iterator[State]]:
+        """Record DFS discovery and keep s active until its component closes."""
+        index[s] = low[s] = len(index)
+        active.add(s)
+        stack.append(s)
+        return s, iter(ts.trans.get(s, ()))
+
+    for root in ts.init:
+        if root in index:
+            continue
+        frames = [enter(root)]
+        while frames:
+            s, edges = frames[-1]
+            for t in edges:
+                if t not in index:
+                    parent[t] = s
+                    frames.append(enter(t))
+                    break
+                if t in active:
+                    low[s] = min(low[s], index[t])
+            else:
+                # The DFS call ends, but s may still belong to an open component.
+                frames.pop()
+                if frames:
+                    p = frames[-1][0]
+                    low[p] = min(low[p], low[s])
+                if low[s] == index[s]:
+                    group = set()
+                    while True:
+                        t = stack.pop()
+                        active.remove(t)
+                        group.add(t)
+                        if t == s:
+                            break
+                    yield group
+
+
+def tarjan(ts: TS, accepting: set[State]) -> Lasso | None:
+    """Find a Büchi accepting cycle using Tarjan's components (chapter 4)."""
+    parent: dict[State, State] = {}
+    for group in components(ts, parent):
+        for s in group:
+            if s not in accepting:
+                continue
+            if len(group) == 1 and s not in ts.trans.get(s, ()):
+                continue
+            # Every state in a cyclic component has a nonempty return path.
+            loop = cycle(ts, s)
+            assert loop is not None
+            return path(parent, s), loop
     return None
 
 
