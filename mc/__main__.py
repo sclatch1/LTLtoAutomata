@@ -21,7 +21,9 @@ def load(path: Path) -> tuple[TS, int]:
     processes = data["PROCESSES"]
     if not processes:
         raise ValueError(f"{path} defines no processes. Fill in PROCESSES first.")
-    ts = model.interleave(processes, data["INIT_VARS"])
+    # Optional: action names that processes must take together (handshaking).
+    sync = frozenset(data.get("SYNC_ACTIONS", ()))
+    ts = model.compose(processes, data["INIT_VARS"], sync)
     return ts, len(processes)
 
 

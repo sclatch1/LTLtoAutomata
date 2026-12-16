@@ -11,7 +11,7 @@ from .__main__ import load
 from .structures import NBA, TS, State
 
 MODELS = Path(__file__).resolve().parents[1] / "models"
-names = ["semaphore", "hyman", "peterson"]
+names = ["semaphore", "hyman", "peterson", "traffic_light", "ping_pong_handshake"]
 
 
 def analyse(name: str, source: str, fair: bool) -> tuple[TS, NBA, TS, search.Lasso | None]:
@@ -31,7 +31,12 @@ def analyse(name: str, source: str, fair: bool) -> tuple[TS, NBA, TS, search.Las
 def state_text(state: State) -> str:
     locations, values, last = state
     variables = ", ".join(f"{key}={value}" for key, value in values)
-    actor = "initial" if last is None else f"last P{last}"
+    if last is None:
+        actor = "initial"
+    elif isinstance(last, int):
+        actor = f"last P{last}"
+    else:
+        actor = "last " + " + ".join(f"P{i}" for i in last)
     return f"{', '.join(locations)} · {variables} · {actor}"
 
 

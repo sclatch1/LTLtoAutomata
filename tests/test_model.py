@@ -5,7 +5,7 @@
 
 import pytest
 
-from mc.model import ProgramGraph, interleave, reachable, unfold
+from mc.model import ProgramGraph, compose, handshake, interleave, reachable, unfold
 from mc.structures import TS
 
 
@@ -73,3 +73,62 @@ def test_invalid_locations():
         ProgramGraph({"a"}, "b", [])
     with pytest.raises(ValueError, match="edge"):
         ProgramGraph({"a"}, "a", [("a", lambda v: True, dict, "b")])
+    with pytest.raises(ValueError, match="4 or 5"):
+        ProgramGraph({"a"}, "a", [("a", lambda v: True, "a")])  # type: ignore[list-item]
+
+
+def test_handshake_blocks_when_partner_not_ready():
+    # Both processes have "go", but only p0 is at the source of its go-edge.
+    p0 = ProgramGraph({"a", "b"}, "a", [("a", "go", lambda v: True, dict, "b")])
+    p1 = ProgramGraph({"x", "y"}, "x", [("y", "go", lambda v: True, dict, "x")])
+    with pytest.warns(UserWarning, match="Deadlock"):
+        ts = handshake([p0, p1], {}, {"go"})
+    start, = ts.init
+    assert len(ts.states) == 1
+    assert ts.trans[start] == {start}
+    assert ts.label[start] == {"a", "x", "deadlock"}
+
+
+def test_handshake_synchronizes_and_mixes_with_interleaving():
+    p0 = ProgramGraph({"idle", "ready", "done"}, "idle", [
+        ("idle", None, lambda v: True, lambda v: {**v, "step": v["step"] + 1}, "ready"),
+        ("ready", "sync", lambda v: v["step"] >= 1, lambda v: {**v, "a": 1}, "done"),
+    ])
+    p1 = ProgramGraph({"wait", "done"}, "wait", [
+        ("wait", "sync", lambda v: True, lambda v: {**v, "b": 2}, "done"),
+    ])
+    with pytest.warns(UserWarning, match="Deadlock"):
+        ts = compose([p0, p1], {"step": 0, "a": 0, "b": 0}, frozenset({"sync"}))
+
+    start = (("idle", "wait"), (("a", 0), ("b", 0), ("step", 0)), None)
+    ready = (("ready", "wait"), (("a", 0), ("b", 0), ("step", 1)), 0)
+    done = (("done", "done"), (("a", 1), ("b", 2), ("step", 1)), (0, 1))
+    assert ts.states == {start, ready, done}
+    assert ts.label[start] == {"idle", "wait", "en_0"}
+    assert ts.label[ready] == {"ready", "wait", "en_0", "en_1", "last_0"}
+    assert ts.label[done] == {"done", "last_0", "last_1", "deadlock"}
+
+
+def test_named_edges_interleave_without_sync():
+    # Without a sync set, an action name changes nothing: each edge moves alone.
+    p0 = ProgramGraph({"a", "b"}, "a", [("a", "go", lambda v: True, dict, "b")])
+    p1 = ProgramGraph({"x", "y"}, "x", [("x", "go", lambda v: True, dict, "y")])
+    with pytest.warns(UserWarning, match="Deadlock"):
+        ts = interleave([p0, p1], {})
+    assert {locations for locations, _, _ in ts.states} == {
+        ("a", "x"), ("b", "x"), ("a", "y"), ("b", "y")
+    }
+
+
+def test_mutating_action_does_not_corrupt_sibling_edges():
+    def bad_mutator(v):
+        v["x"] = 99
+        return v
+
+    graph = ProgramGraph({"a", "b", "c"}, "a", [
+        ("a", lambda v: v["x"] == 0, bad_mutator, "b"),
+        ("a", lambda v: v["x"] == 0, lambda v: {**v, "x": 1}, "c"),
+    ])
+    with pytest.warns(UserWarning, match="Deadlock"):
+        ts = unfold(graph, {"x": 0})
+    assert {(s[0][0], dict(s[1])["x"]) for s in ts.states} == {("a", 0), ("b", 99), ("c", 1)}
