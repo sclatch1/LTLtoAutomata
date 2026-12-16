@@ -19,12 +19,14 @@ Start with your section. Each assigned Python file has study notes at the top. T
 - [ ] [mc/ltl.py](mc/ltl.py) — Trace parsing, rewriting, closure, elementary sets and GNBA construction.
 - [ ] [tests/test_exercises.py](tests/test_exercises.py) — Reproduce Exercises 5.17, 5.18 and 5.20.
 - [ ] [tests/test_algorithms.py](tests/test_algorithms.py) — Review precedence and invalid formulas.
+- [ ] [models/semaphore.py](models/semaphore.py) — Explain atomic semaphore acquisition.
 
 ## Person 3 — Azzam
 
 - [ ] [mc/automata.py](mc/automata.py) — Explain the acceptance counter, letter matching and reachable product.
 - [ ] [tests/test_algorithms.py](tests/test_algorithms.py) — Trace the two-set GNBA and initial-letter test.
 - [ ] [tests/test_exercises.py](tests/test_exercises.py) — Follow a repeating word through the product.
+- [ ] [tests/test_spot.py](tests/test_spot.py) — Explain the optional independent cross-check.
 
 ## Person 4 — Dymitr
 
@@ -34,7 +36,7 @@ Start with your section. Each assigned Python file has study notes at the top. T
 
 ## Person 5 — Marina
 
-- [ ] [models/semaphore.py](models/semaphore.py) — Explain atomic semaphore acquisition.
+
 - [ ] [models/peterson.py](models/peterson.py) — Trace the flags, turn and starvation example.
 - [ ] [models/hyman.py](models/hyman.py) — Demonstrate a mutual exclusion violation.
 - [ ] [mc/fairness.py](mc/fairness.py) — Derive the weak fairness formula.
@@ -43,4 +45,4 @@ Start with your section. Each assigned Python file has study notes at the top. T
 - [ ] [tests/test_model.py](tests/test_model.py) — Review model construction with Victor.
 - [ ] [tests/test_exercises.py](tests/test_exercises.py) — Review the book exercises with David.
 - [ ] [tests/test_algorithms.py](tests/test_algorithms.py) — Review the individual algorithm checks.
-- [ ] [tests/test_spot.py](tests/test_spot.py) — Explain the optional independent cross-check.
+
