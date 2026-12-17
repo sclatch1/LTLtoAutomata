@@ -1,4 +1,4 @@
-# Person 5 — Marina
+# Person 3 — Azzam
 # What to be ready to explain
 # Explain how Spot independently checks the same formula on a repeating word.
 # Explain how Spot checks that our NBA accepts exactly the words of phi (via HOA).
