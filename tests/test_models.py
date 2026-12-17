@@ -1,4 +1,4 @@
-# FILE: tests/test_models.py (Marina's part)
+# FILE: tests/test_models.py (Marina)
 #
 # End-to-end integration tests running our full LTL model-checking pipeline
 # across all five models in `models/`:
