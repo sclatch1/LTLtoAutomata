@@ -1,4 +1,4 @@
-# Person 5 — Marina
+# Person 1 — Victor
 # What to be ready to explain
 # Explain why testing and taking the semaphore must be atomic.
 # Derive mutual exclusion and count the eight configurations before tracking last moves.
